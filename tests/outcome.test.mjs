@@ -31,14 +31,14 @@ test('roundOutcome counts stars and maps accessories to characters', () => {
   assertEqual(o.mermaidUnlocked, false);
 });
 
-test('roundOutcome detects growth per character', () => {
+test('roundOutcome: the unicorn never grows, the mermaid does', () => {
   const before = learn(newState(), UNI16.slice(0, 4));
   const after = learn(before, UNI16.slice(4, 5));
-  assertEqual(growthStage(before, 'unicorn'), 1);
-  assertEqual(growthStage(after, 'unicorn'), 2);
-  const o = roundOutcome(before, after, []);
-  assertEqual(o.grew, [{ character: 'unicorn', from: 1, to: 2 }]);
-  assertEqual(o.mermaidUnlocked, false);
+  assertEqual(growthStage(after, 'unicorn'), 4);
+  assertEqual(roundOutcome(before, after, []).grew, []);
+  const all = learn(newState(), UNI16);
+  const mer = learn(all, [effectiveOrder(all)[16]]);
+  assertEqual(roundOutcome(all, mer, []).grew, [{ character: 'mermaid', from: 0, to: 1 }]);
 });
 
 test('roundOutcome detects mermaid unlock only on the transition', () => {
@@ -47,7 +47,7 @@ test('roundOutcome detects mermaid unlock only on the transition', () => {
   assert(!mermaidUnlocked(before) && mermaidUnlocked(after), 'fixture');
   const o = roundOutcome(before, after, []);
   assertEqual(o.mermaidUnlocked, true);
-  assertEqual(o.grew, [{ character: 'unicorn', from: 4, to: 5 }]);
+  assertEqual(o.grew, []);
   assertEqual(roundOutcome(after, after, []).mermaidUnlocked, false);
 });
 

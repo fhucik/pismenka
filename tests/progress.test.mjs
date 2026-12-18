@@ -111,12 +111,11 @@ test('functions do not mutate input', () => {
   assertEqual(JSON.stringify(s0), before);
 });
 
-test('growthStage and mermaidUnlocked', () => {
-  const stages = [[0, 0], [1, 1], [4, 1], [5, 2], [9, 3], [13, 4], [15, 4], [16, 5]];
-  for (const [n, stage] of stages) {
+test('the unicorn stays full size and the mermaid wakes with all unicorn letters', () => {
+  for (const n of [0, 1, 4, 5, 9, 13, 15, 16]) {
     const s = withLearned(n);
     assertEqual(learnedCount(s, 'unicorn'), n);
-    assertEqual(growthStage(s, 'unicorn'), stage, 'learned ' + n);
+    assertEqual(growthStage(s, 'unicorn'), 4, 'learned ' + n);
     assertEqual(mermaidUnlocked(s), n >= 16, 'unlock at ' + n);
   }
 });
@@ -160,14 +159,12 @@ test('editing knownFirst after introducing does not reshuffle characters', () =>
   assertEqual(new Set(effectiveOrder(s)).size, 31);
 });
 
-test('a letter is learned after 3 first-try answers on the same day and the unicorn hatches', () => {
+test('a letter is learned after 3 first-try answers on the same day', () => {
   let s = introduce(newState(), 'A');
   for (let i = 0; i < 2; i++) s = answer(s, 'A', ok, '2026-01-01');
   assertEqual(s.letters.A.learned, false);
-  assertEqual(growthStage(s, 'unicorn'), 0);
   s = answer(s, 'A', ok, '2026-01-01');
   assertEqual(s.letters.A.learned, true);
-  assertEqual(growthStage(s, 'unicorn'), 1);
 });
 
 test('a letter with 3 first-try answers on the same day no longer blocks a new letter (bug: stuck on A M E)', () => {

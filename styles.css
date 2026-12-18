@@ -104,7 +104,7 @@ html, body {
 /* Home */
 .home-character {
   appearance: none; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation;
-  position: absolute; left: 50%; bottom: calc(140px + 48px); width: min(56vmin, 480px); transform: translateX(-50%);
+  position: absolute; left: 50%; bottom: calc(140px + 40px); width: min(68vmin, 580px); transform: translateX(-50%);
 }
 .home-character > svg, .game-friend > svg, .intro-friend > svg, .reward-friend > svg, .wardrobe-friend > svg,
 .gift-sticker > svg, .grow-character > svg, .grow-before > svg, .hatch-pearl > svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -136,7 +136,7 @@ html, body {
   .home-shell { width: 140px; right: 2%; bottom: calc(32px + 150px); }
 }
 @media (orientation: portrait) {
-  .home-character { width: min(70vmin, 560px); bottom: calc(140px + 96px); }
+  .home-character { width: min(82vmin, 660px); bottom: calc(140px + 80px); }
 }
 
 /* Shared top bar with the back button (wardrobe, album) */

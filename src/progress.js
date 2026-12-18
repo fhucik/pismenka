@@ -105,8 +105,12 @@ export function learnedCount(state, character) {
   return lettersOf(state, character).filter((id) => (state.letters[id] || {}).learned).length;
 }
 
-// Egg (0) until the first learned letter, then it hatches (1) and grows evenly; the crown (5) only with all letters.
+// The unicorn no longer grows: it is a full-size friend from the start, so accessories show well.
+export const UNICORN_STAGE = 4;
+
+// Mermaid: pearl (0) until her first learned letter, then she grows evenly; the crown (5) only with all letters.
 export function growthStage(state, character) {
+  if (character === 'unicorn') return UNICORN_STAGE;
   const total = lettersOf(state, character).length;
   const n = learnedCount(state, character);
   if (n === 0) return 0;
@@ -114,8 +118,9 @@ export function growthStage(state, character) {
   return Math.min(4, 1 + Math.floor(((n - 1) * 4) / (total - 1)));
 }
 
+// The mermaid wakes once every unicorn letter is learned.
 export function mermaidUnlocked(state) {
-  return growthStage(state, 'unicorn') >= 5;
+  return learnedCount(state, 'unicorn') >= lettersOf(state, 'unicorn').length;
 }
 
 export function inProgress(state) {
