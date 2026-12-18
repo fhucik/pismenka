@@ -28,3 +28,8 @@ const ctx = {
 init(document.getElementById('app'), ctx, { start, home, intro, game, reward, wardrobe, album, parent });
 music.setEnabled(state.music);
 go('start');
+
+// Offline support: only over http(s) (not file://) and where service workers exist.
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}

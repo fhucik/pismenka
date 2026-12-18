@@ -1,0 +1,16 @@
+{
+  "name": "Písmenka",
+  "short_name": "Písmenka",
+  "description": "Učíme se písmenka s jednorožcem Dominikem a mořskou pannou Elen.",
+  "lang": "cs",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#cfefff",
+  "theme_color": "#cfefff",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
