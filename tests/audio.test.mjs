@@ -1,6 +1,6 @@
 import { test, assert, assertEqual, done } from './harness.mjs';
 import { LETTERS } from '../src/letters.js';
-import { PHRASES, audioPath } from '../src/phrases.js';
+import { PHRASES, PRAISES, audioPath } from '../src/phrases.js';
 import * as audio from '../src/audio.js';
 
 test('every letter has sound-X and word-X', () => {
@@ -11,7 +11,7 @@ test('every letter has sound-X and word-X', () => {
 });
 
 test('has all instruction, praise and growth phrases', () => {
-  const ids = ['find', 'tap-star', 'praise-1', 'praise-2', 'praise-3', 'praise-4', 'praise-5',
+  const ids = ['find', 'tap-star', 
     'again', 'grow', 'grow-unicorn', 'grow-mermaid', 'hello-mermaid', 'new-accessory'];
   for (const id of ids) assert(PHRASES[id], id);
 });
@@ -126,6 +126,15 @@ test('play resolves after buffer.duration + 0.5s when onended never fires', () =
   assert(!cDoneBeforeTimer, 'pending before timer');
   assertEqual(timer.ms, 1500);
   assert(cDone, 'resolved by timeout');
+});
+
+test('praises: at least 10 different ones, each has a phrase, no "šikulka"', () => {
+  assert(PRAISES.length >= 10, 'count ' + PRAISES.length);
+  assertEqual(new Set(PRAISES.map((id) => PHRASES[id])).size, PRAISES.length);
+  for (const id of PRAISES) {
+    assert(PHRASES[id], id);
+    assert(!/šikulk/i.test(PHRASES[id]), id + ' ' + PHRASES[id]);
+  }
 });
 
 done();

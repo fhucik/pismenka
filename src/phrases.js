@@ -11,11 +11,6 @@ for (const l of LETTERS) {
 Object.assign(PHRASES, {
   'find': 'Kde je…',
   'tap-star': 'Ťukni na hvězdičku!',
-  'praise-1': 'Výborně!',
-  'praise-2': 'Super!',
-  'praise-3': 'Jsi šikulka!',
-  'praise-4': 'Paráda!',
-  'praise-5': 'Hurá, správně!',
   'again': 'Zkus to ještě jednou.',
   'grow': 'Hurá, rosteme!',
   'grow-unicorn': 'Hurá! Dominik vyrostl!',
@@ -27,6 +22,18 @@ Object.assign(PHRASES, {
   'btn-wardrobe': 'Šatník',
   'btn-back': 'Zpátky',
   'btn-next': 'Dál',
+});
+
+// Praise after a correct answer; the game picks one at random, never the same twice in a row.
+const PRAISE_TEXTS = [
+  'Výborně!', 'Super!', 'Paráda!', 'Hurá, správně!', 'Dobrá práce!',
+  'Jde ti to!', 'Pokračuj, jde ti to skvěle!', 'Skvělé!', 'Bezva!', 'Přesně tak!',
+  'To je ono!', 'Ty to umíš!',
+];
+export const PRAISES = PRAISE_TEXTS.map((text, i) => {
+  const id = 'praise-' + (i + 1);
+  PHRASES[id] = text;
+  return id;
 });
 
 // ASCII-only file names: every non-ASCII char becomes "u" + lowercase hex code point.

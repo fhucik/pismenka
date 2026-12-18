@@ -2,7 +2,7 @@ import { test, assert, assertEqual, done } from './harness.mjs';
 import { newState, introduce, recordAnswer, growthStage, mermaidUnlocked, effectiveOrder } from '../src/progress.js';
 import { roundCharacter, roundOutcome, growPhrase, answerRecord } from '../src/outcome.js';
 
-// Marks letters learned (3 first-try answers over 2 days).
+// Marks letters learned (3 first-try answers).
 function learn(state, ids) {
   let s = state;
   for (const id of ids) {
@@ -32,12 +32,12 @@ test('roundOutcome counts stars and maps accessories to characters', () => {
 });
 
 test('roundOutcome detects growth per character', () => {
-  const before = learn(newState(), UNI16.slice(0, 3));
-  const after = learn(before, UNI16.slice(3, 4));
-  assertEqual(growthStage(before, 'unicorn'), 0);
-  assertEqual(growthStage(after, 'unicorn'), 1);
+  const before = learn(newState(), UNI16.slice(0, 4));
+  const after = learn(before, UNI16.slice(4, 5));
+  assertEqual(growthStage(before, 'unicorn'), 1);
+  assertEqual(growthStage(after, 'unicorn'), 2);
   const o = roundOutcome(before, after, []);
-  assertEqual(o.grew, [{ character: 'unicorn', from: 0, to: 1 }]);
+  assertEqual(o.grew, [{ character: 'unicorn', from: 1, to: 2 }]);
   assertEqual(o.mermaidUnlocked, false);
 });
 

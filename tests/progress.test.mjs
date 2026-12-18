@@ -41,11 +41,14 @@ test('today uses local date', () => {
   assertEqual(today(new Date(2026, 0, 1, 23, 30)), '2026-01-01');
 });
 
-test('learned only after 3 first-try correct across 2 days', () => {
+test('only first-try correct answers count toward learned', () => {
   let s = introduce(newState(), 'A');
-  for (let i = 0; i < 3; i++) s = answer(s, 'A', ok, '2026-01-01');
+  s = answer(s, 'A', ok, '2026-01-01');
+  s = answer(s, 'A', ok, '2026-01-01');
+  s = answer(s, 'A', { firstTry: false, correct: true }, '2026-01-01');
+  s = answer(s, 'A', { firstTry: true, correct: false }, '2026-01-01');
   assertEqual(s.letters.A.learned, false);
-  s = answer(s, 'A', ok, '2026-01-02');
+  s = answer(s, 'A', ok, '2026-01-01');
   assertEqual(s.letters.A.learned, true);
 });
 
@@ -109,7 +112,7 @@ test('functions do not mutate input', () => {
 });
 
 test('growthStage and mermaidUnlocked', () => {
-  const stages = [[0, 0], [3, 0], [4, 1], [15, 4], [16, 5]];
+  const stages = [[0, 0], [1, 1], [4, 1], [5, 2], [9, 3], [13, 4], [15, 4], [16, 5]];
   for (const [n, stage] of stages) {
     const s = withLearned(n);
     assertEqual(learnedCount(s, 'unicorn'), n);
@@ -157,11 +160,20 @@ test('editing knownFirst after introducing does not reshuffle characters', () =>
   assertEqual(new Set(effectiveOrder(s)).size, 31);
 });
 
+test('a letter is learned after 3 first-try answers on the same day and the unicorn hatches', () => {
+  let s = introduce(newState(), 'A');
+  for (let i = 0; i < 2; i++) s = answer(s, 'A', ok, '2026-01-01');
+  assertEqual(s.letters.A.learned, false);
+  assertEqual(growthStage(s, 'unicorn'), 0);
+  s = answer(s, 'A', ok, '2026-01-01');
+  assertEqual(s.letters.A.learned, true);
+  assertEqual(growthStage(s, 'unicorn'), 1);
+});
+
 test('a letter with 3 first-try answers on the same day no longer blocks a new letter (bug: stuck on A M E)', () => {
   let s = introduce(introduce(introduce(newState(), 'A'), 'M'), 'E');
   assertEqual(nextNewLetter(s), null);
   for (let i = 0; i < 3; i++) s = answer(s, 'A', ok, '2026-01-01');
-  assertEqual(s.letters.A.learned, false);
   assertEqual(inProgress(s), ['M', 'E']);
   assertEqual(nextNewLetter(s), 'O');
 });

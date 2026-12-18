@@ -51,13 +51,13 @@ Nahrávání vlastního hlasu rodičem přijde později (mimo v1). Zvukový syst
 1. **Seznámení s novým písmenem:** velké písmeno přes celou obrazovku, kamarádka ho „ukáže“, hlas řekne zvuk + slovo, obrázek. Dítě ťukne na písmeno a uslyší to znovu.
 2. **Hra „Najdi písmeno“:** hlas řekne zvuk, na obrazovce jsou 2–3 bubliny (u jednorožce mráčky, u mořské panny mušle nebo bublinky) s písmeny. Dítě ťukne na správnou. Na začátku 2 možnosti, s pokrokem 3. Mezi možnostmi jsou i dříve naučená písmena (opakování).
 3. **Krátké kolo:** asi 5–8 otázek, pak odměna a konec kola. Čtyřleté dítě vydrží pár minut.
-4. **Kdy písmeno „umí“:** jednoduché opakování s odstupem. Písmeno je naučené, když ho trefí správně napoprvé celkem 3×, rozloženo aspoň do 2 různých dnů. Chybovaná písmena se vracejí častěji. *Moje volba.*
-5. **Nové písmeno** přijde, když jsou předchozí rozumně zvládnutá (ne víc než 2–3 rozpracovaná naráz). Písmeno přestává blokovat nové po 3 správných odpovědích napoprvé, klidně týž den (oprava 2026-12-18: dřív bylo nutné čekat na druhý den a hra se zasekla na třech písmenech). Za „naučené“ (a tedy růst postavy) se dál počítá až po dvou různých dnech.
+4. **Kdy písmeno „umí“:** písmeno je naučené, když ho trefí správně napoprvé celkem 3×, klidně týž den (změna 2026-12-18 na přání rodiče: dřív muselo být rozloženo do 2 dnů a Dominik první den nerostl). Chybovaná písmena se vracejí častěji.
+5. **Nové písmeno** přijde, když jsou předchozí naučená (nejvýš 3 rozpracovaná naráz).
 
 ## Hra kolem: rostoucí kamarádka + odměny
 
 - Postavy mají předvyplněná jména: **jednorožec Dominik** (podle bratra) a **mořská panna Elen** (podle ní). Hlas je oslovuje jménem („Dominik vyrostl!“). Elen se objeví („vylíhne“), až Dominik doroste. Jména jdou změnit v rodičovském koutku. *Rozhodnuto s rodičem.*
-- **Etapy růstu (každá postava 6):** vajíčko → miminko → malá → školačka → velká → dospělá s korunkou. Jednorožec: 16 písmen / 5 růstů ≈ růst každá ~3 písmena. Mořská panna obdobně.
+- **Etapy růstu (každá postava 6):** vajíčko → miminko → malá → školačka → velká → dospělá s korunkou. Vajíčko se vylíhne hned u prvního naučeného písmene, pak roste zhruba každá 4 písmena a korunku dostane až se všemi svými písmeny (jednorožec: 1, 5, 9, 13, 16). Mořská panna obdobně. *Změna 2026-12-18.*
 - **Odměna v každém kole:** za každou správnou odpověď hvězdička do kouzelné skleničky a na konci kola oslava. Žádné kolo nekončí „naprázdno“. *Moje volba.*
 - **Za každé nové písmeno** (při prvním kole, kdy ho po seznámení správně najde) dostane jeden doplněk, takže už první den něco získá. **Růst postavy** se počítá z písmen naučených (podle bodu 4), takže je to ten dlouhodobý cíl. *Moje volba.*
 - Doplněk: mašle, křídla, hvězdička na čelo, duhová hříva, třpytivý ocásek, perly… Doplňky si dítě ťukáním nasazuje a sundává na postavě.

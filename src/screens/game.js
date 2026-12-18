@@ -4,6 +4,10 @@ import { buildRound, createQuestionController } from '../round.js';
 import { roundCharacter, roundOutcome, answerRecord } from '../outcome.js';
 import { ICONS, bubbleSVG, candyLetterSVG } from '../art/ui.js';
 import { LETTERS } from '../letters.js';
+import { PRAISES } from '../phrases.js';
+
+// Last praise spoken, so the next one is different (kept across rounds).
+let lastPraise = null;
 import { el, iconButton, sceneLayer, characterSVG, lifetime, jarElement, setJarCount, flyStar, LOOK } from './common.js';
 
 const glyphOf = (id) => LETTERS.find((l) => l.id === id).glyph;
@@ -110,7 +114,9 @@ export function render(root, ctx, params) {
     const star = rec.firstTry
       ? flyStar(ICONS.star, btn, jar).then(() => { if (life.alive) setJarCount(jar, ctx.state.stars); })
       : Promise.resolve();
-    const praise = 'praise-' + (1 + Math.floor(Math.random() * 5));
+    const choices = PRAISES.filter((id) => id !== lastPraise);
+    const praise = choices[Math.floor(Math.random() * choices.length)];
+    lastPraise = praise;
     await Promise.all([life.say(praise), star, life.wait(700)]);
     if (!life.alive) return;
     bubbles.classList.remove('resolved');

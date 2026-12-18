@@ -63,6 +63,9 @@ export function introduce(state, letterId) {
   return next;
 }
 
+// A letter is learned after this many first-try correct answers (any day, even the same one).
+export const LEARNED_AT = 3;
+
 export function recordAnswer(state, letterId, { firstTry, correct }, day) {
   const cur = state.letters[letterId] || newLetter();
   const patch = {};
@@ -86,7 +89,7 @@ export function recordAnswer(state, letterId, { firstTry, correct }, day) {
     patch.accessoryGiven = true;
   }
   const merged = Object.assign({}, cur, patch);
-  patch.learned = merged.firstTryCorrect >= 3 && merged.days.length >= 2;
+  patch.learned = merged.learned || merged.firstTryCorrect >= LEARNED_AT;
   const next = withLetter(state, letterId, patch);
   next.stars = stars;
   next.accessories = accessories;
@@ -102,24 +105,21 @@ export function learnedCount(state, character) {
   return lettersOf(state, character).filter((id) => (state.letters[id] || {}).learned).length;
 }
 
+// Egg (0) until the first learned letter, then it hatches (1) and grows evenly; the crown (5) only with all letters.
 export function growthStage(state, character) {
   const total = lettersOf(state, character).length;
-  return Math.min(5, Math.floor((learnedCount(state, character) * 5) / total));
+  const n = learnedCount(state, character);
+  if (n === 0) return 0;
+  if (n >= total) return 5;
+  return Math.min(4, 1 + Math.floor(((n - 1) * 4) / (total - 1)));
 }
 
 export function mermaidUnlocked(state) {
   return growthStage(state, 'unicorn') >= 5;
 }
 
-// Letters still being practised. A letter with 3 first-try answers stops blocking new letters
-// the same day; "learned" (which grows the character) still needs a second day.
-export const PRACTICED_AT = 3;
-
 export function inProgress(state) {
-  return state.introducedOrder.filter((id) => {
-    const l = state.letters[id];
-    return !l.learned && l.firstTryCorrect < PRACTICED_AT;
-  });
+  return state.introducedOrder.filter((id) => !state.letters[id].learned);
 }
 
 export function nextNewLetter(state) {
