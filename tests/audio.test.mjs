@@ -16,12 +16,19 @@ test('has all instruction, praise and growth phrases', () => {
   for (const id of ids) assert(PHRASES[id], id);
 });
 
-test('audioPath encodes ids', () => {
+test('audioPath is ASCII-only and unique', () => {
   assertEqual(audioPath('sound-A'), 'audio/sound-A.m4a');
-  assertEqual(audioPath('sound-Č'), 'audio/sound-' + encodeURIComponent('Č') + '.m4a');
+  assertEqual(audioPath('sound-Č'), 'audio/sound-u10c.m4a');
+  assertEqual(audioPath('word-CH'), 'audio/word-CH.m4a');
+  const seen = {};
+  for (const id of Object.keys(PHRASES)) {
+    const p = audioPath(id);
+    assert(/^audio\/[A-Za-z0-9._-]+\.m4a$/.test(p), p);
+    assert(!seen[p], 'duplicate ' + p);
+    seen[p] = true;
+  }
 });
 
-let unknownDone = false;
 test('play of unknown id resolves without throwing', () => {
   const warns = [];
   const oldWarn = console.warn;
