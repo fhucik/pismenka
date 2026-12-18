@@ -1,6 +1,7 @@
 import { test, assert, assertEqual, done } from './harness.mjs';
 import { newState, introduce, recordAnswer, nextNewLetter } from '../src/progress.js';
-import { buildRound, createQuestionController } from '../src/round.js';
+import { buildRound, createQuestionController, optionCount } from '../src/round.js';
+import { DEFAULT_ORDER } from '../src/letters.js';
 
 function seeded(seed) {
   let s = seed;
@@ -121,6 +122,24 @@ test('wrong then correct is not first try', () => {
   assertEqual(c.answer('A'), 'correct');
   assertEqual(c.firstTry, false);
   assertEqual(c.answer('A'), 'ignored');
+});
+
+test('optionCount: 2 under 4 letters, 3 below half the alphabet, 4 from 50 %, 5 from 75 %', () => {
+  const cases = [[1, 2], [3, 2], [4, 3], [15, 3], [16, 4], [23, 4], [24, 5], [31, 5]];
+  for (const [n, c] of cases) assertEqual(optionCount(n), c, n + ' unlocked');
+});
+
+test('buildRound uses 4 options with 16 introduced and 5 with 24, all unique and include the target', () => {
+  for (const [n, c] of [[16, 4], [24, 5]]) {
+    let s = newState();
+    for (const id of DEFAULT_ORDER.slice(0, n)) s = introduce(s, id);
+    const r = buildRound(s);
+    for (const q of r.questions) {
+      assertEqual(q.options.length, c);
+      assertEqual(new Set(q.options).size, c);
+      assert(q.options.includes(q.target));
+    }
+  }
 });
 
 done();

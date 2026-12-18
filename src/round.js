@@ -1,5 +1,6 @@
 // Round builder: picks 6 questions (target + answer options). Pure apart from the rng.
 import { effectiveOrder, nextNewLetter } from './progress.js';
+import { LETTERS } from './letters.js';
 
 export const ROUND_SIZE = 6;
 const LEARNED_WEIGHT = 0.3;
@@ -66,12 +67,20 @@ function optionsFor(state, target, introduced, count, rng) {
   return shuffle(picked.concat([target]), rng);
 }
 
+// How many answers to choose from, by unlocked letters: 2, then 3, 4 from half the alphabet, 5 from three quarters.
+export function optionCount(unlocked) {
+  if (unlocked < 4) return 2;
+  if (unlocked >= Math.ceil(LETTERS.length * 0.75)) return 5;
+  if (unlocked >= Math.ceil(LETTERS.length * 0.5)) return 4;
+  return 3;
+}
+
 // Does NOT introduce newLetter; the caller does. newLetter counts as introduced here.
 export function buildRound(state, rng = Math.random) {
   const newLetter = nextNewLetter(state);
   const introduced = state.introducedOrder.slice();
   if (newLetter && !introduced.includes(newLetter)) introduced.push(newLetter);
-  const count = introduced.length < 4 ? 2 : 3;
+  const count = optionCount(introduced.length);
   const targets = pickTargets(state, introduced, newLetter, rng);
   return {
     newLetter,

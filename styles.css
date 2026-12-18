@@ -126,6 +126,15 @@ html, body {
 .switch-head > svg { display: block; width: 100%; height: 100%; }
 .switch-head.is-active { opacity: 1; transform: translateY(-4px) scale(1.12); box-shadow: 0 0 0 3px var(--ink), 0 0 0 9px var(--sun), 0 8px 0 9px rgba(74, 59, 107, .16); }
 .switch-head:active { transform: scale(1.08); }
+.home-shell {
+  appearance: none; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation;
+  position: absolute; right: 3%; bottom: 24px; width: 170px; transform-origin: 50% 85%; z-index: 2;
+}
+.home-shell > svg { display: block; width: 100%; height: auto; overflow: visible; }
+.home-shell:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; border-radius: 24px; }
+@media (orientation: portrait) {
+  .home-shell { width: 140px; right: 2%; bottom: calc(32px + 150px); }
+}
 @media (orientation: portrait) {
   .home-character { width: min(70vmin, 560px); bottom: calc(140px + 96px); }
 }
@@ -241,9 +250,17 @@ html, body {
 .bubble-letter { position: absolute; left: 50%; top: 50%; width: 80%; height: 80%; transform: translate(-50%, -50%); pointer-events: none; }
 .bubble-shell .bubble-letter { top: 47%; width: 68%; height: 68%; }
 .game-friend { position: absolute; left: 2%; bottom: 3%; width: min(30vmin, 280px); }
+/* 4 and 5 answers: one smaller row in landscape, rows of 2–3 in portrait. */
+.bubbles[data-count="4"] { gap: 20px; }
+.bubbles[data-count="4"] .bubble { width: clamp(150px, 20vw, 240px); }
+.bubbles[data-count="5"] { gap: 14px; }
+.bubbles[data-count="5"] .bubble { width: clamp(140px, 17vw, 210px); }
 @media (orientation: portrait) {
   .bubbles { top: 20%; gap: 16px 32px; flex-wrap: wrap; }
   .bubble { width: clamp(200px, 38vw, 300px); }
+  .bubbles[data-count="4"], .bubbles[data-count="5"] { gap: 16px 24px; }
+  .bubbles[data-count="4"] .bubble { width: clamp(150px, 29vw, 230px); }
+  .bubbles[data-count="5"] .bubble { width: clamp(140px, 27vw, 210px); }
   .game-friend { left: 50%; transform: translateX(-50%); width: 36vmin; }
 }
 

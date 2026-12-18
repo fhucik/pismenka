@@ -197,6 +197,37 @@ function pearlInShell() {
   return `<g class="bob">${sticker(art, { outline: 8, shadow: 6 })}</g>`;
 }
 
+// The closed shell on Dominik's meadow before Elen appears: someone is asleep inside.
+export function closedShellSVG() {
+  const cx = 200;
+  let art = '';
+  // Upper half: a scalloped dome closed over the lower half.
+  const rim = [];
+  for (let i = 0; i <= 14; i++) {
+    const a = Math.PI * (1 + i / 14);
+    const k = i % 2 ? 0.93 : 1;
+    rim.push([cx + Math.cos(a) * 136 * k, 300 + Math.sin(a) * 128 * k]);
+  }
+  art += `<path d="${smooth([[cx - 132, 300], ...rim, [cx + 132, 300], [cx, 306]])}" fill="#FFC7C2" stroke="${INK}" stroke-width="3.5"/>`;
+  for (let i = 1; i < 7; i++) {
+    const a = Math.PI * (1 + i / 7);
+    art += `<path d="M${r1(cx + Math.cos(a) * 26)} ${r1(296 + Math.sin(a) * 22)}L${r1(cx + Math.cos(a) * 118)} ${r1(300 + Math.sin(a) * 108)}" fill="none" stroke="#F58F96" stroke-width="5" stroke-linecap="round"/>`;
+  }
+  art += `<path d="M${cx - 60} 210Q${cx - 30} 188 ${cx + 6} 186" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".8"/>`;
+  // Lower half.
+  art += `<path d="M${cx - 132} 296Q${cx - 120} 372 ${cx} 380Q${cx + 120} 372 ${cx + 132} 296Q${cx + 66} 318 ${cx} 316Q${cx - 66} 318 ${cx - 132} 296Z" fill="#FFB0AA" stroke="${INK}" stroke-width="3.5"/>`;
+  for (const dx of [-80, -40, 0, 40, 80]) {
+    art += `<path d="M${cx + dx * 0.9} 326Q${cx + dx} 350 ${cx + dx * 0.8} 368" fill="none" stroke="#F58F96" stroke-width="5" stroke-linecap="round"/>`;
+  }
+  // The pearl glowing through the seam.
+  art += `<ellipse cx="${cx}" cy="304" rx="34" ry="7" fill="#FFF9FF" stroke="${INK}" stroke-width="2.5"/>`;
+  // Sleepy z's.
+  art += `<text x="${cx + 118}" y="170" font-family="ui-rounded, system-ui, sans-serif" font-weight="800" font-size="44" fill="${COL.lavender}" stroke="${INK}" stroke-width="2" paint-order="stroke">z</text>`;
+  art += `<text x="${cx + 150}" y="128" font-family="ui-rounded, system-ui, sans-serif" font-weight="800" font-size="30" fill="${COL.lavender}" stroke="${INK}" stroke-width="2" paint-order="stroke">z</text>`;
+  art += twinkle(cx - 128, 200, 13, COL.sun, 'sparkle');
+  return svg('40 96 330 304', `<g class="bob">${sticker(art, { outline: 8, shadow: 6 })}</g>`, 'shell-closed');
+}
+
 export function mermaidSVG(stage = 0, worn = []) {
   const s = Math.max(0, Math.min(5, stage | 0));
   if (s === 0) return svg('0 0 400 400', pearlInShell(), 'character mermaid stage-0');

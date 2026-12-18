@@ -109,3 +109,9 @@ Rodič zvolil A.
 ## Stav
 
 Návrh schválen rodičem 2026-12-18.
+
+## Změny po prvním hraní (2026-12-18)
+
+- Počet možností k výběru: 2 (méně než 4 písmena), 3, od odemčené poloviny abecedy (16 z 31) 4, od tří čtvrtin (24) 5.
+- Nová písmena bez denního limitu (rozhodnutí rodiče).
+- Na Dominikově louce je od začátku zavřená mušle; po ťuknutí se zachvěje a řekne, že v ní někdo spinká, dokud jednorožec nevyroste.

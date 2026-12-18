@@ -3,7 +3,7 @@
 // The top-left corner has no visible element: holding it for 3 s opens the parents' corner.
 import { ICONS } from '../art/ui.js';
 import { unicornAnchors } from '../art/unicorn.js';
-import { mermaidAnchors } from '../art/mermaid.js';
+import { mermaidAnchors, closedShellSVG } from '../art/mermaid.js';
 import { growthStage, mermaidUnlocked } from '../progress.js';
 import { el, iconButton, sceneLayer, characterSVG, lifetime, jarElement, leaveOnce, reducedMotion, activeCharacter } from './common.js';
 
@@ -67,6 +67,25 @@ export function render(root, ctx) {
     }
   });
   screen.appendChild(friend);
+
+  // Before Elen appears: a closed shell on the meadow; tapping it wiggles it and whispers who is inside.
+  if (ch === 'unicorn' && !mermaidUnlocked(state)) {
+    const shell = el('button', 'home-shell', closedShellSVG());
+    shell.type = 'button';
+    shell.setAttribute('aria-label', 'Zavřená mušle, někdo v ní spinká');
+    shell.addEventListener('click', () => {
+      if (nav.leaving) return;
+      ctx.audio.sfx('pop');
+      life.say('shell-sleep');
+      if (!reducedMotion()) {
+        shell.animate([
+          { transform: 'rotate(0)' }, { transform: 'rotate(-8deg)' }, { transform: 'rotate(7deg)' },
+          { transform: 'rotate(-5deg)' }, { transform: 'rotate(0)' },
+        ], { duration: 600, easing: 'ease-in-out' });
+      }
+    });
+    screen.appendChild(shell);
+  }
 
   const buttons = el('div', 'home-buttons');
   const items = [

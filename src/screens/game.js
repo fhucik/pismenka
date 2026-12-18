@@ -59,6 +59,7 @@ export function render(root, ctx, params) {
     ctrl = createQuestionController(q);
     wrongRecorded = false;
     bubbles.replaceChildren();
+    bubbles.dataset.count = String(q.options.length);
     q.options.forEach((id, i) => {
       const b = el('button', 'bubble bubble-' + look.bubble,
         `<span class="bubble-shape">${bubbleSVG(look.bubble)}</span><span class="bubble-letter">${candyLetterSVG(glyphOf(id), look.color)}</span>`);
