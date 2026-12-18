@@ -35,10 +35,11 @@ test('characterOf splits 16 unicorn / 15 mermaid', () => {
   assertEqual(DEFAULT_ORDER.filter(id => characterOf(id, DEFAULT_ORDER) === 'unicorn').length, 16);
 });
 
-test('every word starts with its glyph and has emoji and sound', () => {
+test('every word starts with its glyph (Y: no Czech word starts with it, so it only contains it) and has emoji and sound', () => {
   for (const l of LETTERS) {
     assertEqual(l.id, l.glyph);
-    assert(l.word.toUpperCase().startsWith(l.glyph), l.id + ' word ' + l.word);
+    const w = l.word.toUpperCase();
+    assert(l.id === 'Y' ? w.includes('Y') : w.startsWith(l.glyph), l.id + ' word ' + l.word);
     assert(l.emoji.length > 0, l.id + ' emoji');
     assert(l.soundText.length > 0, l.id + ' sound');
   }
