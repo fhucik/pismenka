@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Písmenka – náhled grafiky</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    html, body { overflow: auto; height: auto; }
+    body { padding: 24px; background: var(--page); }
+    h2 { font: 600 17px ui-rounded, system-ui; margin: 32px 0 8px; }
+    .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+    .cell { width: 150px; text-align: center; font: 400 13px ui-rounded, system-ui; }
+    .cell svg { width: 150px; height: 150px; display: block; }
+    .big svg { width: 420px; height: 420px; }
+    .big { width: 420px; }
+    .tiny svg { width: 120px; height: 120px; }
+    .tiny { width: 120px; }
+    .scene-box { position: relative; width: 480px; height: 360px; border-radius: 12px; overflow: hidden; }
+    .scene-box.portrait { width: 270px; height: 360px; }
+    .scene-box > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .scene-box .on { position: absolute; left: 50%; bottom: 4%; width: 62%; transform: translateX(-50%); }
+    .scene-box.portrait .on { width: 92%; }
+    .icons svg { width: 110px; height: 110px; }
+    .letters svg { height: 160px; width: auto; }
+    .bubbles svg { width: 200px; height: 200px; }
+  </style>
+</head>
+<body>
+  <main id="p"></main>
+  <script type="module">
+    import { unicornSVG } from './src/art/unicorn.js';
+    import { mermaidSVG } from './src/art/mermaid.js';
+    import { sceneSVG } from './src/art/scenes.js';
+    import { bubbleSVG, candyLetterSVG, ICONS, COL } from './src/art/ui.js';
+    import { UNICORN_ACC, MERMAID_ACC } from './src/progress.js';
+    const only = new URLSearchParams(location.search).get('only');
+    const p = document.getElementById('p');
+    const sec = (id, title, html) => { if (!only || only === id) p.insertAdjacentHTML('beforeend', `<h2>${title}</h2><div class="row">${html}</div>`); };
+    const cells = (fn, cls = '') => [0, 1, 2, 3, 4, 5].map((s) => `<div class="cell ${cls}">${fn(s)}${s}</div>`).join('');
+    sec('u', 'Dominik – etapy 0–5', cells((s) => unicornSVG(s, [])));
+    sec('m', 'Elen – etapy 0–5', cells((s) => mermaidSVG(s, [])));
+    sec('t', 'Čitelnost při 120 px', cells((s) => unicornSVG(s, []), 'tiny') + cells((s) => mermaidSVG(s, []), 'tiny'));
+    sec('a', 'Etapa 5 se všemi doplňky', `<div class="cell big">${unicornSVG(5, UNICORN_ACC)}</div><div class="cell big">${mermaidSVG(5, MERMAID_ACC)}</div>`);
+    sec('a2', 'Doplňky na malých etapách', [1, 2, 3].map((s) => `<div class="cell">${unicornSVG(s, UNICORN_ACC)}</div><div class="cell">${mermaidSVG(s, MERMAID_ACC)}</div>`).join(''));
+    sec('each', 'Každý doplněk zvlášť (etapa 3)', UNICORN_ACC.map((id) => `<div class="cell">${unicornSVG(3, [id])}${id}</div>`).join('') + MERMAID_ACC.map((id) => `<div class="cell">${mermaidSVG(3, [id])}${id}</div>`).join(''));
+    sec('s', 'Scény (na šířku a na výšku)',
+      `<div class="scene-box">${sceneSVG('meadow')}<div class="on">${unicornSVG(4, ['pink-bow', 'fairy-wings'])}</div></div>` +
+      `<div class="scene-box portrait">${sceneSVG('meadow')}<div class="on">${unicornSVG(4, ['pink-bow', 'fairy-wings'])}</div></div>` +
+      `<div class="scene-box">${sceneSVG('reef')}<div class="on">${mermaidSVG(4, ['starfish-clip', 'dolphin-friend'])}</div></div>` +
+      `<div class="scene-box portrait">${sceneSVG('reef')}<div class="on">${mermaidSVG(4, ['starfish-clip', 'dolphin-friend'])}</div></div>`);
+    sec('b', 'Bubliny', `<div class="bubbles">${bubbleSVG('cloud')}</div><div class="bubbles">${bubbleSVG('shell')}</div>`);
+    sec('l', 'Bonbonová písmena', `<div class="letters">${['A', 'CH', 'Č', 'Ř', 'Ž', 'Ď', 'Ť', 'Ň'].map((g, i) => candyLetterSVG(g, i % 2 ? COL.coral : COL.pink)).join('')}</div>`);
+    sec('i', 'Ikony', `<div class="icons">${Object.entries(ICONS).map(([k, v]) => v).join('')}</div>`);
+  </script>
+</body>
+</html>
