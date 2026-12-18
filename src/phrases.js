@@ -20,7 +20,7 @@ Object.assign(PHRASES, {
   'grow': 'Hurá, rosteme!',
   'grow-unicorn': 'Hurá! Dominik vyrostl!',
   'grow-mermaid': 'Hurá! Elen vyrostla!',
-  'hello-mermaid': 'Podívej, vylíhla se mořská panna Elen!',
+  'hello-mermaid': 'Podívej, v mušli se schovává mořská panna Elen!',
   'new-accessory': 'Máš nový dárek!',
   'btn-play': 'Hrát',
   'btn-album': 'Písmenka',
