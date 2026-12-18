@@ -1,7 +1,7 @@
 import { test, assert, assertEqual, done } from './harness.mjs';
 import { DEFAULT_ORDER, characterOf } from '../src/letters.js';
 import {
-  newLetterWait,
+  newLetterWait, afterRound,
   newState, today, introduce, recordAnswer, learnedCount, growthStage, mermaidUnlocked,
   inProgress, nextNewLetter, effectiveOrder, addStars, UNICORN_ACC, MERMAID_ACC,
 } from '../src/progress.js';
@@ -189,11 +189,26 @@ test('addStars adds stars without touching letters and without mutating', () => 
 test('newLetterWait says why no new letter comes', () => {
   assertEqual(newLetterWait(newState()), null);
   let s = introduce(introduce(introduce(withLearned(8), 'U'), 'P'), 'V');
-  assertEqual(newLetterWait(s), { reason: 'learning', letters: ['U', 'P', 'V'] });
+  assertEqual(newLetterWait(s), { reason: 'learning', letters: ['U', 'P', 'V'], full: false });
   s = withLearned(15);
   s = introduce(s, DEFAULT_ORDER[15]);
   assertEqual(newLetterWait(s), { reason: 'unicorn', letters: [DEFAULT_ORDER[15]] });
   assertEqual(newLetterWait(withLearned(16)), null);
+});
+
+test('a slow letter does not block: after 2 rounds without a new letter one comes anyway, at most 4 learning (bug: stuck on J)', () => {
+  let s = introduce(introduce(introduce(withLearned(9), 'P'), 'V'), 'J');
+  assertEqual(nextNewLetter(s), null);
+  s = afterRound(s, false);
+  assertEqual(nextNewLetter(s), null);
+  s = afterRound(s, false);
+  assertEqual(nextNewLetter(s), 'N');
+  s = afterRound(introduce(s, 'N'), true);
+  assertEqual(s.sinceNew, 0);
+  s = afterRound(afterRound(s, false), false);
+  assertEqual(inProgress(s).length, 4);
+  assertEqual(nextNewLetter(s), null);
+  assertEqual(nextNewLetter(Object.assign({}, s, { sinceNew: undefined })), null);
 });
 
 done();

@@ -117,3 +117,4 @@ Návrh schválen rodičem 2026-12-18.
 - Na Dominikově louce je od začátku zavřená mušle; po ťuknutí se zachvěje a řekne, že v ní někdo spinká, dokud jednorožec nevyroste.
 - Nové písmeno: úvod → obtahování 3× → puzzle ze 4 dílků → hledání (viz 2026-12-18-obtahovani-puzzle-design.md).
 - Jednorožec už neroste: od začátku je dospělý (stupeň 4, bez korunky), aby na něm byly doplňky dobře vidět. Na domovské obrazovce je větší. Mořská panna se probudí, až jsou naučená všechna jednorožcova písmenka; její růst zůstává.
+- Pomalé písmeno neblokuje: když 2 kola po sobě nepřijde nové písmeno (3 se ještě učí), přijde i tak; nejvýš 4 rozučená najednou. Rodičovská část ukazuje u písmen „umí ✓ / učí se n/3“ a proč nové nepřichází.

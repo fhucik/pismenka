@@ -42,7 +42,9 @@ function knownLetters(ctx, root) {
   if (wait) {
     const glyphs = wait.letters.map((id) => BY_ID[id].glyph).join(', ');
     s.appendChild(el('p', 'parent-note parent-wait', wait.reason === 'learning'
-      ? 'Nové písmeno přijde, až se dcera naučí jedno z písmen ' + glyphs + ' (' + LEARNED_AT + '× správně napoprvé).'
+      ? (wait.full
+        ? 'Učí se 4 písmena najednou (' + glyphs + '). Nové přijde, až jedno z nich umí (' + LEARNED_AT + '× správně napoprvé).'
+        : 'Učí se písmena ' + glyphs + '. Nové přijde, až jedno z nich umí, nejpozději za 2 kola.')
       : 'Nové písmeno přijde, až umí všechna písmena jednorožce. Zbývá: ' + glyphs + '.'));
   }
   root.appendChild(s);

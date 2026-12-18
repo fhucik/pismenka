@@ -127,11 +127,22 @@ export function inProgress(state) {
   return state.introducedOrder.filter((id) => !state.letters[id].learned);
 }
 
+// Normally at most 3 letters are learned at once. A slow letter must not block the rest, though:
+// after SLOW_ROUNDS rounds without a new letter one comes anyway, up to MAX_LEARNING at once.
+const SLOW_ROUNDS = 2;
+const MAX_LEARNING = 4;
+
 export function nextNewLetter(state) {
-  if (inProgress(state).length >= 3) return null;
+  const learning = inProgress(state).length;
+  if (learning >= MAX_LEARNING || (learning >= 3 && (state.sinceNew || 0) < SLOW_ROUNDS)) return null;
   const order = effectiveOrder(state);
   const open = mermaidUnlocked(state) ? null : 'unicorn';
   return order.find((id) => !state.letters[id].introduced && (!open || characterOf(id, order) === open)) || null;
+}
+
+// Counts finished rounds since the last new letter (feeds the slow-letter rule in nextNewLetter).
+export function afterRound(state, hadNewLetter) {
+  return Object.assign({}, state, { sinceNew: hadNewLetter ? 0 : (state.sinceNew || 0) + 1 });
 }
 
 // Why no new letter comes now (for the parents' corner): null when one will come,
@@ -139,7 +150,7 @@ export function nextNewLetter(state) {
 export function newLetterWait(state) {
   if (nextNewLetter(state)) return null;
   const learning = inProgress(state);
-  if (learning.length >= 3) return { reason: 'learning', letters: learning };
+  if (learning.length >= 3) return { reason: 'learning', letters: learning, full: learning.length >= MAX_LEARNING };
   if (!mermaidUnlocked(state)) return { reason: 'unicorn', letters: lettersOf(state, 'unicorn').filter((id) => !state.letters[id].learned) };
   return null;
 }

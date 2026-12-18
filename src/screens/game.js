@@ -1,5 +1,5 @@
 // The finding game: hear a sound, tap the bubble with its letter. Six questions per round.
-import { introduce, recordAnswer, today } from '../progress.js';
+import { introduce, recordAnswer, today, afterRound } from '../progress.js';
 import { buildRound, createQuestionController } from '../round.js';
 import { roundCharacter, roundOutcome, answerRecord } from '../outcome.js';
 import { ICONS, bubbleSVG, candyLetterSVG } from '../art/ui.js';
@@ -131,6 +131,7 @@ export function render(root, ctx, params) {
   }
 
   function finish() {
+    ctx.setState((s) => afterRound(s, !!round.newLetter));
     const outcome = roundOutcome(before, ctx.state, accessories);
     if (outcome.mermaidUnlocked) ctx.setState((s) => Object.assign({}, s, { active: 'mermaid' }));
     ctx.go('reward', { outcome, character, before });
