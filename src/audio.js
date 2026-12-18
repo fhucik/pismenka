@@ -4,6 +4,7 @@ import { PHRASES, audioPath } from './phrases.js';
 let ctx = null;
 let current = null; // currently playing speech source
 let listening = false;
+let seq = 0; // latest play() request; older ones must not start
 const overrides = {};
 const buffers = {}; // id -> Promise<AudioBuffer>
 
@@ -86,20 +87,30 @@ export function play(id) {
   }
   const c = getContext();
   if (!c) return Promise.resolve();
+  const my = ++seq;
   stop();
-  return load(id).then((buffer) => new Promise((resolve) => {
-    stop(); // a newer play() may have started while loading
-    resumeIfNeeded();
-    const src = c.createBufferSource();
-    src.buffer = buffer;
-    src.connect(c.destination);
-    src.onended = () => {
-      if (current === src) current = null;
-      resolve();
-    };
-    current = src;
-    src.start(0);
-  })).catch((e) => {
+  return load(id).then((buffer) => {
+    if (my !== seq) return undefined; // superseded by a newer play() while loading
+    return resumeIfNeeded().then(() => {
+      if (my !== seq) return undefined;
+      return new Promise((resolve) => {
+        const src = c.createBufferSource();
+        let timer = null;
+        const finish = () => {
+          if (timer !== null) { clearTimeout(timer); timer = null; }
+          if (current === src) current = null;
+          resolve();
+        };
+        src.buffer = buffer;
+        src.connect(c.destination);
+        src.onended = finish;
+        current = src;
+        src.start(0);
+        // Safety net: a suspended context never fires onended.
+        timer = setTimeout(finish, ((buffer.duration || 0) + 0.5) * 1000);
+      });
+    });
+  }).catch((e) => {
     console.warn('audio: cannot play ' + id + ': ' + (e && e.message ? e.message : e));
   });
 }

@@ -40,28 +40,92 @@ test('play of unknown id resolves without throwing', () => {
 
 let resumeCalls = 0;
 let listener = null;
+const ctx = {
+  state: 'suspended',
+  currentTime: 0,
+  destination: {},
+  resume() { resumeCalls++; return Promise.resolve(); },
+  createBuffer() { return {}; },
+  sources: [],
+  createBufferSource() {
+    const src = { connect() {}, start() { src.started = true; }, stop() { src.stopped = true; if (src.onended) src.onended(); } };
+    ctx.sources.push(src);
+    return src;
+  },
+  decodeAudioData(data, ok) { const b = { duration: 1, tag: data }; if (ok) ok(b); return Promise.resolve(b); },
+};
+globalThis.AudioContext = function () { return ctx; };
+globalThis.document = {
+  visibilityState: 'hidden',
+  addEventListener(type, fn) { if (type === 'visibilitychange') listener = fn; },
+};
+audio.unlock();
+
 test('resumes after visibilitychange', () => {
-  const ctx = {
-    state: 'suspended',
-    currentTime: 0,
-    destination: {},
-    resume() { resumeCalls++; return Promise.resolve(); },
-    createBuffer() { return {}; },
-    createBufferSource() { return { connect() {}, start() {}, stop() {} }; },
-  };
-  globalThis.AudioContext = function () { return ctx; };
-  globalThis.document = {
-    visibilityState: 'hidden',
-    addEventListener(type, fn) { if (type === 'visibilitychange') listener = fn; },
-  };
-  audio.unlock();
   assert(listener, 'listener registered');
-  const afterUnlock = resumeCalls;
+  const before = resumeCalls;
   listener();
-  assertEqual(resumeCalls, afterUnlock, 'hidden: no resume');
+  assertEqual(resumeCalls, before, 'hidden: no resume');
   document.visibilityState = 'visible';
   listener();
-  assertEqual(resumeCalls, afterUnlock + 1, 'visible: resume');
+  assertEqual(resumeCalls, before + 1, 'visible: resume');
+});
+
+// --- async scenarios (run before done(); results asserted in tests) ---
+const tick = () => new Promise((r) => setTimeout(r, 0));
+const deferred = () => { let res; const p = new Promise((r) => { res = r; }); return { p, res }; };
+
+const gates = {};
+globalThis.fetch = (url) => {
+  const id = url.replace(/^audio\//, '');
+  gates[id] = deferred();
+  return gates[id].p.then(() => ({ ok: true, arrayBuffer: () => Promise.resolve(id) }));
+};
+const fakeTimers = [];
+const realSetTimeout = globalThis.setTimeout;
+globalThis.setTimeout = (fn, ms) => { fakeTimers.push({ fn, ms }); return fakeTimers.length; };
+globalThis.clearTimeout = () => {};
+
+// Out-of-order loads: play(A), play(B); B arrives first, then A.
+ctx.sources.length = 0;
+let aDone = false;
+let bDone = false;
+const pa = audio.play('sound-A').then(() => { aDone = true; });
+const pb = audio.play('sound-M').then(() => { bDone = true; });
+for (let i = 0; i < 5; i++) await Promise.resolve();
+gates['sound-M.m4a'].res();
+for (let i = 0; i < 20; i++) await Promise.resolve();
+gates['sound-A.m4a'].res();
+for (let i = 0; i < 20; i++) await Promise.resolve();
+await pa; // superseded play resolves without starting
+const startedAfterRace = ctx.sources.filter((s) => s.started).length;
+const bStoppedAfterRace = ctx.sources.some((s) => s.stopped);
+const bDoneBeforeEnd = bDone;
+
+// Timeout path: context suspended, onended never fires.
+fakeTimers.length = 0;
+let cDone = false;
+const pc = audio.play('sound-E').then(() => { cDone = true; });
+for (let i = 0; i < 5; i++) await Promise.resolve();
+gates['sound-E.m4a'].res();
+for (let i = 0; i < 20; i++) await Promise.resolve();
+const cDoneBeforeTimer = cDone;
+const timer = fakeTimers[fakeTimers.length - 1];
+timer.fn();
+await pc;
+globalThis.setTimeout = realSetTimeout;
+
+test('older play does not override newer one', () => {
+  assertEqual(startedAfterRace, 1, 'only one clip started');
+  assert(!bStoppedAfterRace, 'newer clip was not stopped');
+  assert(aDone, 'superseded play resolved');
+  assert(!bDoneBeforeEnd, 'newer clip still playing');
+});
+
+test('play resolves after buffer.duration + 0.5s when onended never fires', () => {
+  assert(!cDoneBeforeTimer, 'pending before timer');
+  assertEqual(timer.ms, 1500);
+  assert(cDone, 'resolved by timeout');
 });
 
 done();
