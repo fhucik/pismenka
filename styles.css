@@ -1,0 +1,36 @@
+:root {
+  --pink: #ff9ecb;
+  --pink-soft: #ffe3f1;
+  --lavender: #c9b6ff;
+  --lavender-soft: #eee8ff;
+  --mint: #aef0d4;
+  --mint-soft: #e2fbf0;
+  --turquoise: #5fd6d6;
+  --turquoise-deep: #2aa7b0;
+  --ink: #4a3b6b;
+  --shadow-soft: 0 8px 24px rgba(120, 90, 180, 0.18);
+  --radius: 28px;
+  --tap-min: 80px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: linear-gradient(160deg, var(--pink-soft), var(--lavender-soft) 55%, var(--mint-soft));
+  color: var(--ink);
+  font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  overflow: hidden;
+}
+
+#app {
+  height: 100%;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
