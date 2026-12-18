@@ -79,3 +79,175 @@ html, body {
   0%, 100% { transform: scale(1); opacity: 1; }
   50% { transform: scale(0.55); opacity: 0.6; }
 }
+
+/* ---------- Screens ---------- */
+.screen { position: relative; height: 100%; overflow: hidden; }
+.scene-layer { position: absolute; inset: 0; }
+.scene-layer > svg { width: 100%; height: 100%; display: block; }
+
+.icon-btn {
+  appearance: none; border: 0; background: none; padding: 0; margin: 0; cursor: pointer;
+  width: var(--tap-min); height: var(--tap-min); min-width: var(--tap-min); min-height: var(--tap-min);
+  color: inherit; font: inherit; touch-action: manipulation;
+}
+.icon-btn > svg, .bubble svg, .intro-letter > svg { display: block; width: 100%; height: 100%; }
+.icon-btn:focus-visible, .bubble:focus-visible, .intro-letter:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; border-radius: 50%; }
+.icon-btn:active, .bubble:active, .intro-letter:active { transform: scale(1.08); }
+.big-btn { width: 140px; height: 140px; }
+
+/* Start */
+.start-star {
+  position: absolute; left: 50%; top: 46%; width: 42vmin; height: 42vmin; transform: translate(-50%, -50%);
+}
+.start-star:active { transform: translate(-50%, -50%) scale(1.08); }
+
+/* Placeholder home */
+.home-character { position: absolute; left: 50%; bottom: 20%; width: min(56vmin, 480px); transform: translateX(-50%); }
+.home-character > svg, .game-friend > svg, .intro-friend > svg, .reward-friend > svg,
+.gift-sticker > svg, .grow-character > svg, .grow-before > svg, .hatch-pearl > svg { display: block; width: 100%; height: auto; overflow: visible; }
+.home-play { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); }
+.home-play:active { transform: translateX(-50%) scale(1.08); }
+
+/* "Next" arrow: the back chevron mirrored */
+.next-btn { position: absolute; right: 32px; bottom: 32px; }
+.next-btn > svg { transform: scaleX(-1); }
+
+/* Intro */
+.intro-stage {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 32px;
+  padding: 16px 32px;
+}
+/* The sticker letter box is ~1.7x the glyph's cap height: 86vh keeps the inked glyph near 40vh. */
+.intro-letter {
+  appearance: none; border: 0; background: none; padding: 0; cursor: pointer;
+  height: 86vh; aspect-ratio: 230 / 262; max-width: 58vw;
+}
+.intro-side { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.intro-emoji { font-size: 18vmin; line-height: 1; filter: drop-shadow(0 6px 0 #fff) drop-shadow(0 6px 10px rgba(74, 59, 107, .2)); }
+.intro-friend { width: 30vmin; }
+@media (orientation: portrait) {
+  .intro-stage { flex-direction: column; padding: 24px 32px 32px; gap: 8px; }
+  .intro-letter { height: 64vh; max-width: 90vw; }
+  .intro-side { flex-direction: row; gap: 32px; }
+  .intro-emoji { font-size: 14vmin; }
+  .intro-friend { width: 20vmin; }
+}
+
+/* Game */
+.game-top {
+  position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 24px 32px; z-index: 2;
+}
+.speaker-btn { width: 108px; height: 108px; }
+.jar { position: relative; width: 112px; height: 128px; }
+.jar > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.bubbles {
+  position: absolute; left: 0; right: 0; top: 24%; display: flex; justify-content: center; align-items: center;
+  gap: 32px; padding: 0 16px; z-index: 1;
+}
+.bubble {
+  appearance: none; border: 0; background: none; padding: 0; cursor: pointer; position: relative;
+  width: clamp(200px, 27vw, 300px); aspect-ratio: 1; touch-action: manipulation;
+}
+.bubble-shape { position: absolute; inset: 0; pointer-events: none; }
+.bubble-letter { position: absolute; left: 50%; top: 50%; width: 80%; height: 80%; transform: translate(-50%, -50%); pointer-events: none; }
+.bubble-shell .bubble-letter { top: 47%; width: 68%; height: 68%; }
+.game-friend { position: absolute; left: 2%; bottom: 3%; width: min(30vmin, 280px); }
+@media (orientation: portrait) {
+  .bubbles { top: 20%; gap: 16px 32px; flex-wrap: wrap; }
+  .bubble { width: clamp(200px, 38vw, 300px); }
+  .game-friend { left: 50%; transform: translateX(-50%); width: 36vmin; }
+}
+
+/* Reward */
+.reward-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 32px; }
+.reward-jar-row { display: flex; align-items: flex-end; justify-content: center; gap: 48px; }
+.reward-friend { width: min(40vmin, 360px); }
+.jar-big { width: 30vmin; height: 34vmin; }
+.drop-star { position: absolute; left: 50%; top: 0; width: 40%; transform: translate(-50%, -140%); pointer-events: none; }
+.gift-sticker { width: min(48vmin, 400px); }
+.grow-party, .hatch { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.grow-character, .grow-before { width: min(64vmin, 560px); }
+.hatch-pearl { width: min(46vmin, 400px); }
+.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.confetti > span { position: absolute; top: -24px; width: 16px; height: 22px; border-radius: 6px; border: 2px solid var(--ink); opacity: 0; }
+@media (orientation: portrait) {
+  .reward-jar-row { flex-direction: column-reverse; align-items: center; gap: 24px; }
+}
+
+.flying-star { position: fixed; width: 90px; height: 90px; pointer-events: none; z-index: 50; }
+.flying-star > svg { width: 100%; height: 100%; display: block; }
+
+/* Resolved question: the other bubbles step back */
+.bubbles.resolved .bubble:not(.popped) { opacity: .35; transition: opacity .3s; }
+
+/* Reduced motion: every state is still visible, just without travel */
+.confetti { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .start-star > svg { animation: twinkle 2.6s ease-in-out infinite; }
+  .bubble { animation: bubble-in .45s cubic-bezier(.3, 1.4, .6, 1) backwards; animation-delay: calc(var(--i) * 90ms); }
+  .bubble.shake { animation: shake .5s ease-in-out; }
+  .bubble.hint { animation: hint 1.4s ease-in-out; }
+  .bubble.popped { animation: popped .5s ease-out forwards; }
+  .drop-star { animation: drop-star .42s ease-in forwards; }
+  .gift-sticker { animation: peel-on .9s cubic-bezier(.3, 1.3, .6, 1) both; }
+  .grow-character { animation: grow-up 1.2s cubic-bezier(.3, 1.4, .6, 1) both; }
+  .hatch-pearl { animation: hatch 2.2s ease-in-out both; }
+  .confetti { display: block; }
+  .confetti > span { animation: confetti 2.6s ease-in forwards; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bubble.hint { outline: 6px solid var(--sun); outline-offset: -12px; border-radius: 50%; }
+}
+
+@keyframes twinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.08) rotate(6deg); }
+}
+@keyframes bubble-in {
+  from { transform: scale(.4); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-10px) rotate(-3deg); }
+  40% { transform: translateX(9px) rotate(2deg); }
+  60% { transform: translateX(-6px) rotate(-1deg); }
+  80% { transform: translateX(4px); }
+}
+@keyframes hint {
+  0%, 50%, 100% { transform: scale(1); filter: none; }
+  25%, 75% { transform: scale(1.1); filter: drop-shadow(0 0 0 #fff) brightness(1.08); }
+}
+@keyframes popped {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.18); }
+  100% { transform: scale(1.05); }
+}
+@keyframes drop-star {
+  from { transform: translate(-50%, -160%) rotate(0deg); }
+  to { transform: translate(-50%, 90%) rotate(200deg) scale(.6); }
+}
+@keyframes peel-on {
+  0% { transform: rotate(-24deg) scale(.3) translateY(-40px); opacity: 0; }
+  60% { transform: rotate(4deg) scale(1.06); opacity: 1; }
+  100% { transform: rotate(-3deg) scale(1); }
+}
+@keyframes grow-up {
+  0% { transform: scale(.55); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+@keyframes hatch {
+  0% { transform: translateY(40vh) scale(.4); }
+  45% { transform: translateY(0) scale(1); }
+  55% { transform: rotate(-6deg); }
+  65% { transform: rotate(6deg); }
+  75% { transform: rotate(-4deg); }
+  85%, 100% { transform: rotate(0); }
+}
+@keyframes confetti {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--drift), 110vh) rotate(540deg); opacity: 1; }
+}
