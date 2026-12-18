@@ -101,12 +101,100 @@ html, body {
 }
 .start-star:active { transform: translate(-50%, -50%) scale(1.08); }
 
-/* Placeholder home */
-.home-character { position: absolute; left: 50%; bottom: 20%; width: min(56vmin, 480px); transform: translateX(-50%); }
-.home-character > svg, .game-friend > svg, .intro-friend > svg, .reward-friend > svg,
+/* Home */
+.home-character {
+  appearance: none; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation;
+  position: absolute; left: 50%; bottom: calc(140px + 48px); width: min(56vmin, 480px); transform: translateX(-50%);
+}
+.home-character > svg, .game-friend > svg, .intro-friend > svg, .reward-friend > svg, .wardrobe-friend > svg,
 .gift-sticker > svg, .grow-character > svg, .grow-before > svg, .hatch-pearl > svg { display: block; width: 100%; height: auto; overflow: visible; }
-.home-play { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); }
-.home-play:active { transform: translateX(-50%) scale(1.08); }
+.jar.home-jar { position: absolute; top: 24px; right: 32px; z-index: 2; }
+.home-buttons {
+  position: absolute; left: 0; right: 0; bottom: 32px; display: flex; justify-content: center; gap: 48px; z-index: 2;
+}
+.home-btn { width: 140px; height: 140px; }
+/* Switcher: two round head stickers, top centre (the top-left corner stays free for parents). */
+.switcher { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); display: flex; gap: 24px; z-index: 2; }
+.switch-head {
+  appearance: none; padding: 0; cursor: pointer; touch-action: manipulation; overflow: hidden;
+  width: 96px; height: 96px; border-radius: 50%; border: 6px solid var(--sticker);
+  box-shadow: 0 0 0 3px var(--ink), 0 6px 0 3px rgba(74, 59, 107, .16);
+  opacity: .75; transition: transform .2s, opacity .2s;
+}
+.switch-unicorn { background: var(--sky); }
+.switch-mermaid { background: var(--sea-1); }
+.switch-head > svg { display: block; width: 100%; height: 100%; }
+.switch-head.is-active { opacity: 1; transform: translateY(-4px) scale(1.12); box-shadow: 0 0 0 3px var(--ink), 0 0 0 9px var(--sun), 0 8px 0 9px rgba(74, 59, 107, .16); }
+.switch-head:active { transform: scale(1.08); }
+@media (orientation: portrait) {
+  .home-character { width: min(70vmin, 560px); bottom: calc(140px + 96px); }
+}
+
+/* Shared top bar with the back button (wardrobe, album) */
+.screen-bar { position: relative; z-index: 2; display: flex; align-items: center; padding: 24px 32px 8px; }
+.bar-btn { width: 112px; height: 112px; }
+
+/* Wardrobe */
+.wardrobe .screen-bar { position: absolute; left: 0; top: 0; }
+.wardrobe-body {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 32px;
+  padding: 136px 24px 32px; z-index: 1;
+}
+.wardrobe-friend { width: min(38vw, 64vh, 480px); flex: none; }
+/* The earned stickers sit on a sticker sheet, like the album page. */
+.wardrobe-shelf, .album-page {
+  border-radius: 36px; background: rgba(255, 255, 255, .88); box-shadow: 0 0 0 6px var(--sticker), var(--shadow-soft);
+}
+.wardrobe-shelf {
+  display: grid; grid-template-columns: repeat(4, 104px); gap: 16px; align-content: center; justify-content: center;
+  padding: 28px 24px;
+}
+.wardrobe-item {
+  appearance: none; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; position: relative;
+  width: 104px; height: 104px; transform: rotate(var(--tilt, 0deg)); transition: transform .25s cubic-bezier(.3, 1.4, .6, 1), filter .25s;
+}
+.wardrobe-art { position: absolute; inset: 0; pointer-events: none; }
+.wardrobe-art > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wardrobe-sparkle { position: absolute; right: -6px; top: -8px; width: 40px; height: 40px; pointer-events: none; display: none; }
+.wardrobe-sparkle > svg { display: block; width: 100%; height: 100%; }
+/* Worn: the sticker peels up off the page and gets a sparkle. */
+.wardrobe-item.is-worn { transform: translateY(-10px) rotate(calc(var(--tilt, 0deg) * -2)) scale(1.1); filter: drop-shadow(0 10px 6px rgba(74, 59, 107, .25)); }
+.wardrobe-item.is-worn .wardrobe-sparkle { display: block; }
+.wardrobe-item:active { transform: rotate(var(--tilt, 0deg)) scale(1.08); }
+.wardrobe-shelf:has(.wardrobe-empty) { grid-template-columns: auto; }
+.wardrobe-empty { width: 160px; filter: grayscale(1); opacity: .45; }
+.wardrobe-empty > svg { display: block; width: 100%; height: auto; overflow: visible; }
+@media (orientation: portrait) {
+  .wardrobe-body { flex-direction: column; gap: 32px; padding-top: 128px; }
+  .wardrobe-friend { width: min(60vw, 40vh, 440px); }
+  .wardrobe-shelf { grid-template-columns: repeat(6, 96px); }
+  .wardrobe-item { width: 96px; height: 96px; }
+}
+
+/* Album: the one screen that scrolls, vertically and contained */
+.album { display: flex; flex-direction: column; }
+.album-scroll {
+  position: relative; z-index: 1; flex: 1; min-height: 0;
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+  padding: 8px 32px 48px;
+}
+.album-page {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 24px 20px;
+  max-width: 1100px; margin: 0 auto; padding: 32px 24px;
+}
+.album-item {
+  appearance: none; border: 0; background: none; padding: 0; cursor: pointer; touch-action: pan-y; position: relative;
+  height: 136px; aspect-ratio: 230 / 262; transform: rotate(var(--tilt, 0deg));
+}
+.album-item.is-wide { aspect-ratio: 340 / 262; }
+.album-item > svg { display: block; width: 100%; height: 100%; }
+.album-item.is-locked > svg { opacity: .8; }
+.album-item:not(.is-learned) .sparkle { display: none; }
+.album-badge { position: absolute; pointer-events: none; }
+.album-badge > svg { display: block; width: 100%; height: 100%; }
+.album-star { right: -10px; top: -10px; width: 52px; height: 52px; }
+.album-lock { right: 0; bottom: 4px; width: 40px; height: 44px; }
+.album-item:focus-visible, .wardrobe-item:focus-visible, .switch-head:focus-visible, .home-character:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; border-radius: 24px; }
 
 /* "Next" arrow: the back chevron mirrored */
 .next-btn { position: absolute; right: 32px; bottom: 32px; }

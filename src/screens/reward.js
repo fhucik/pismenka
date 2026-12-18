@@ -1,11 +1,9 @@
 // End of round: stars drop into the jar, new accessory stickers, growth party, the mermaid's arrival.
-import { ICONS, COL, RAINBOW, sticker } from '../art/ui.js';
-import { unicornAnchors } from '../art/unicorn.js';
-import { mermaidSVG, mermaidAnchors } from '../art/mermaid.js';
-import { accessoryLayer, ACCESSORY_ART } from '../art/accessories.js';
+import { ICONS, COL, RAINBOW } from '../art/ui.js';
+import { mermaidSVG } from '../art/mermaid.js';
 import { growPhrase } from '../outcome.js';
 import { growthStage } from '../progress.js';
-import { el, iconButton, sceneLayer, characterSVG, lifetime, jarElement, setJarCount, reducedMotion } from './common.js';
+import { el, iconButton, sceneLayer, characterSVG, lifetime, jarElement, setJarCount, reducedMotion, fillAccessorySticker } from './common.js';
 
 function confetti(n = 28) {
   const box = el('div', 'confetti');
@@ -20,35 +18,6 @@ function confetti(n = 28) {
     box.appendChild(p);
   }
   return box;
-}
-
-const LAYERS = ['behind', 'tail', 'limbs', 'mane', 'body', 'head', 'front'];
-// Accessories that only make sense on the friend: palette changes and pieces worn in pairs/sparkles.
-const ON_FRIEND = ['glitter-hooves', 'cloud-slippers', 'glitter-tail', 'pearl-earrings', 'sparkle-fin'];
-
-// Crops an inline SVG to the bounds of what it draws (needs the DOM to measure).
-function cropToContent(svgEl, pad) {
-  let bb = null;
-  try { bb = svgEl.getBBox(); } catch (e) { bb = null; }
-  if (!bb || !bb.width || !bb.height) return false;
-  const side = Math.max(bb.width, bb.height) + pad * 2;
-  svgEl.setAttribute('viewBox', `${bb.x + bb.width / 2 - side / 2} ${bb.y + bb.height / 2 - side / 2} ${side} ${side}`);
-  return true;
-}
-
-// The new accessory as a die-cut sticker. Ones that need a body show the friend wearing it,
-// at least as the baby, since stage 0 (egg/pearl) draws no accessories.
-function fillGiftSticker(box, state, ch, id) {
-  const def = ACCESSORY_ART[ch][id] || {};
-  if (!def.palette && !ON_FRIEND.includes(id)) {
-    const A = ch === 'mermaid' ? mermaidAnchors(3) : unicornAnchors(3);
-    const art = LAYERS.map((layer) => accessoryLayer(ch, [id], A, layer)).join('');
-    box.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" aria-hidden="true">${sticker(art, { outline: 7, shadow: 5 })}</svg>`;
-    if (cropToContent(box.firstElementChild, 16)) return;
-  }
-  box.innerHTML = characterSVG(state, ch, Math.max(1, growthStage(state, ch)), [id]);
-  box.classList.add('gift-friend');
-  cropToContent(box.firstElementChild, 8);
 }
 
 // params: { outcome, character, before }
@@ -94,7 +63,7 @@ export function render(root, ctx, params) {
     sticker.setAttribute('role', 'img');
     sticker.setAttribute('aria-label', 'Nový dárek');
     show(sticker);
-    fillGiftSticker(sticker, ctx.state, ch, id);
+    fillAccessorySticker(sticker, ctx.state, ch, id);
     ctx.audio.sfx('sparkle');
     await life.say('new-accessory');
     await life.wait(600);

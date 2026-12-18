@@ -119,3 +119,13 @@ export function nextNewLetter(state) {
   if (inProgress(state).length >= 3) return null;
   return effectiveOrder(state).find((id) => !state.letters[id].introduced) || null;
 }
+
+// Puts an earned accessory on the character, or takes it off.
+export function toggleWorn(state, character, accessoryId) {
+  const current = state.worn[character] || [];
+  let next;
+  if (current.includes(accessoryId)) next = current.filter((id) => id !== accessoryId);
+  else if ((state.accessories[character] || []).includes(accessoryId)) next = current.concat([accessoryId]);
+  else return state;
+  return Object.assign({}, state, { worn: Object.assign({}, state.worn, { [character]: next }) });
+}

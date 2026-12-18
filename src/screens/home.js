@@ -1,15 +1,86 @@
-// Placeholder home (Task 7 replaces it): scene, current friend and one big play button.
+// Home: the friend in its scene, the star jar, and three sticker buttons (play, album, wardrobe).
+// After the mermaid hatches, two little heads switch between Dominik's meadow and Elen's reef.
+// The top-left corner stays empty: the parents' long-press lives there (Task 8).
 import { ICONS } from '../art/ui.js';
-import { el, iconButton, sceneLayer, characterSVG } from './common.js';
+import { unicornAnchors } from '../art/unicorn.js';
+import { mermaidAnchors } from '../art/mermaid.js';
+import { growthStage, mermaidUnlocked } from '../progress.js';
+import { el, iconButton, sceneLayer, characterSVG, lifetime, jarElement, leaveOnce, reducedMotion, activeCharacter } from './common.js';
+
+// The friend's head as a small round sticker: the character art cropped around its head.
+function headSVG(state, ch) {
+  const stage = growthStage(state, ch);
+  const art = characterSVG(state, ch, stage);
+  if (stage === 0) return art;
+  const A = ch === 'mermaid' ? mermaidAnchors(stage) : unicornAnchors(stage);
+  const side = A.hr * 3.3;
+  const x = A.hx - side / 2;
+  const y = A.hy - side * 0.56;
+  return art.replace('viewBox="0 0 400 400"', `viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${side.toFixed(1)} ${side.toFixed(1)}"`);
+}
 
 export function render(root, ctx) {
-  const ch = ctx.state.active === 'mermaid' ? 'mermaid' : 'unicorn';
-  const screen = el('div', 'screen home');
+  const state = ctx.state;
+  const ch = activeCharacter(state);
+  const life = lifetime(ctx.audio);
+  const nav = leaveOnce(ctx, life);
+
+  const screen = el('div', 'screen home home-' + ch);
   screen.appendChild(sceneLayer(ch));
-  screen.appendChild(el('div', 'home-character', characterSVG(ctx.state, ch)));
-  const play = iconButton(ICONS.play, 'Hrát', 'big-btn home-play');
-  play.addEventListener('click', () => ctx.go('game'), { once: true });
-  screen.appendChild(play);
+
+  const jar = jarElement(state.stars);
+  jar.classList.add('home-jar');
+  screen.appendChild(jar);
+
+  if (mermaidUnlocked(state)) {
+    const switcher = el('div', 'switcher');
+    for (const who of ['unicorn', 'mermaid']) {
+      const head = el('button', 'switch-head switch-' + who + (who === ch ? ' is-active' : ''), headSVG(state, who));
+      head.type = 'button';
+      head.setAttribute('aria-label', who === 'mermaid' ? 'Mořská panna ' + state.names.mermaid : 'Jednorožec ' + state.names.unicorn);
+      head.setAttribute('aria-pressed', String(who === ch));
+      head.addEventListener('click', () => {
+        if (nav.leaving) return;
+        ctx.audio.sfx('pop');
+        if (who === ch) return;
+        ctx.setState((s) => Object.assign({}, s, { active: who }));
+        nav.go(null, 'home');
+      });
+      switcher.appendChild(head);
+    }
+    screen.appendChild(switcher);
+  }
+
+  const friend = el('button', 'home-character', characterSVG(state, ch));
+  friend.type = 'button';
+  friend.setAttribute('aria-label', state.names[ch]);
+  friend.addEventListener('click', () => {
+    if (nav.leaving) return;
+    ctx.audio.sfx('sparkle');
+    if (!reducedMotion()) {
+      friend.animate([
+        { transform: 'translate(-50%, 0) scale(1)' },
+        { transform: 'translate(-50%, -7%) scale(1.04, .97)', offset: 0.35 },
+        { transform: 'translate(-50%, 0) scale(1.05, .95)', offset: 0.7 },
+        { transform: 'translate(-50%, 0) scale(1)' },
+      ], { duration: 520, easing: 'ease-out' });
+    }
+  });
+  screen.appendChild(friend);
+
+  const buttons = el('div', 'home-buttons');
+  const items = [
+    [ICONS.play, 'Hrát', 'btn-play', 'game'],
+    [ICONS.album, 'Písmenka', 'btn-album', 'album'],
+    [ICONS.wardrobe, 'Šatník', 'btn-wardrobe', 'wardrobe'],
+  ];
+  for (const [icon, label, phrase, target] of items) {
+    const b = iconButton(icon, label, 'home-btn ' + phrase);
+    b.addEventListener('click', () => nav.go(phrase, target));
+    buttons.appendChild(b);
+  }
+  screen.appendChild(buttons);
+
   root.appendChild(screen);
-  return () => {};
+  return () => life.end();
 }

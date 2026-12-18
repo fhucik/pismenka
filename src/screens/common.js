@@ -1,9 +1,10 @@
 // Small DOM helpers shared by the screens.
-import { INK, COL } from '../art/ui.js';
-import { unicornSVG } from '../art/unicorn.js';
-import { mermaidSVG } from '../art/mermaid.js';
+import { INK, COL, sticker } from '../art/ui.js';
+import { unicornSVG, unicornAnchors } from '../art/unicorn.js';
+import { mermaidSVG, mermaidAnchors } from '../art/mermaid.js';
+import { accessoryLayer, ACCESSORY_ART } from '../art/accessories.js';
 import { sceneSVG } from '../art/scenes.js';
-import { growthStage } from '../progress.js';
+import { growthStage, mermaidUnlocked } from '../progress.js';
 
 export function el(tag, cls, html) {
   const e = document.createElement(tag);
@@ -111,10 +112,60 @@ export const LOOK = {
   mermaid: { scene: 'reef', bubble: 'shell', color: COL.coral },
 };
 
+// The friend shown on home, wardrobe and album (the mermaid only once she has hatched).
+export function activeCharacter(state) {
+  return state.active === 'mermaid' && mermaidUnlocked(state) ? 'mermaid' : 'unicorn';
+}
+
 export function characterSVG(state, character, stage = growthStage(state, character), worn = state.worn[character] || []) {
   return character === 'mermaid' ? mermaidSVG(stage, worn) : unicornSVG(stage, worn);
 }
 
 export function sceneLayer(character) {
   return el('div', 'scene-layer', sceneSVG(LOOK[character].scene));
+}
+
+// Speaks a button's phrase, then moves to another screen. Only the first tap counts,
+// so a fast double tap cannot navigate twice.
+export function leaveOnce(ctx, life) {
+  let leaving = false;
+  return {
+    get leaving() { return leaving; },
+    go(phrase, name, params) {
+      if (leaving) return;
+      leaving = true;
+      const spoken = phrase ? Promise.race([life.say(phrase), life.wait(1800)]) : Promise.resolve();
+      spoken.then(() => { if (life.alive) ctx.go(name, params); });
+    },
+  };
+}
+
+const LAYERS = ['behind', 'tail', 'limbs', 'mane', 'body', 'head', 'front'];
+// Accessories that only make sense on the friend: palette changes and pieces worn in pairs/sparkles.
+const ON_FRIEND = ['glitter-hooves', 'cloud-slippers', 'glitter-tail', 'pearl-earrings', 'sparkle-fin'];
+
+// Crops an inline SVG to the bounds of what it draws (needs the DOM to measure).
+function cropToContent(svgEl, pad) {
+  let bb = null;
+  try { bb = svgEl.getBBox(); } catch (e) { bb = null; }
+  if (!bb || !bb.width || !bb.height) return false;
+  const side = Math.max(bb.width, bb.height) + pad * 2;
+  svgEl.setAttribute('viewBox', `${bb.x + bb.width / 2 - side / 2} ${bb.y + bb.height / 2 - side / 2} ${side} ${side}`);
+  return true;
+}
+
+// An accessory as a die-cut sticker; `box` must already be in the document (it is measured).
+// Ones that need a body show the friend wearing it, at least as the baby,
+// since stage 0 (egg/pearl) draws no accessories.
+export function fillAccessorySticker(box, state, ch, id) {
+  const def = ACCESSORY_ART[ch][id] || {};
+  if (!def.palette && !ON_FRIEND.includes(id)) {
+    const A = ch === 'mermaid' ? mermaidAnchors(3) : unicornAnchors(3);
+    const art = LAYERS.map((layer) => accessoryLayer(ch, [id], A, layer)).join('');
+    box.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" aria-hidden="true">${sticker(art, { outline: 7, shadow: 5 })}</svg>`;
+    if (cropToContent(box.firstElementChild, 16)) return;
+  }
+  box.innerHTML = characterSVG(state, ch, Math.max(1, growthStage(state, ch)), [id]);
+  box.classList.add('sticker-friend');
+  cropToContent(box.firstElementChild, 8);
 }

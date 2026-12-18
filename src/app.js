@@ -7,6 +7,8 @@ import * as home from './screens/home.js';
 import * as intro from './screens/intro.js';
 import * as game from './screens/game.js';
 import * as reward from './screens/reward.js';
+import * as wardrobe from './screens/wardrobe.js';
+import * as album from './screens/album.js';
 
 let state = loadState();
 
@@ -20,5 +22,5 @@ const ctx = {
   go,
 };
 
-init(document.getElementById('app'), ctx, { start, home, intro, game, reward });
+init(document.getElementById('app'), ctx, { start, home, intro, game, reward, wardrobe, album });
 go('start');
