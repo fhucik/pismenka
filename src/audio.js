@@ -8,6 +8,18 @@ let seq = 0; // latest play() request; older ones must not start
 const overrides = {};
 const buffers = {}; // id -> Promise<AudioBuffer>
 
+let speechListener = null; // music ducks while speech plays
+
+// The one shared AudioContext (null before a gesture created it or without Web Audio).
+export function getAudioContext() {
+  return getContext();
+}
+
+// fn(true) when a speech clip starts, fn(false) when it ends.
+export function onSpeech(fn) {
+  speechListener = fn;
+}
+
 function getContext() {
   if (ctx) return ctx;
   const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
@@ -77,6 +89,7 @@ export function stop() {
     const s = current;
     current = null;
     try { s.stop(); } catch (e) { /* already stopped */ }
+    if (speechListener) speechListener(false);
   }
 }
 
@@ -98,7 +111,10 @@ export function play(id) {
         let timer = null;
         const finish = () => {
           if (timer !== null) { clearTimeout(timer); timer = null; }
-          if (current === src) current = null;
+          if (current === src) {
+            current = null;
+            if (speechListener) speechListener(false);
+          }
           resolve();
         };
         src.buffer = buffer;
@@ -106,6 +122,7 @@ export function play(id) {
         src.onended = finish;
         current = src;
         src.start(0);
+        if (speechListener) speechListener(true);
         // Safety net: a suspended context never fires onended.
         timer = setTimeout(finish, ((buffer.duration || 0) + 0.5) * 1000);
       });

@@ -129,3 +129,34 @@ export function toggleWorn(state, character, accessoryId) {
   else return state;
   return Object.assign({}, state, { worn: Object.assign({}, state.worn, { [character]: next }) });
 }
+
+// ---- Parents' corner: pure helpers ----
+
+// Marks or unmarks a letter as already known. Introduced letters cannot be changed (they are already learning).
+// Tap order is kept: the letter marked first goes first.
+export function toggleKnown(state, letterId) {
+  if ((state.letters[letterId] || {}).introduced) return state;
+  const known = state.knownFirst.includes(letterId)
+    ? state.knownFirst.filter((id) => id !== letterId)
+    : state.knownFirst.concat([letterId]);
+  return Object.assign({}, state, { knownFirst: known });
+}
+
+export const NAME_MAX = 20;
+
+// Trimmed name of at most NAME_MAX characters; empty input keeps the previous name.
+export function sanitizeName(input, previous) {
+  const name = String(input == null ? '' : input).trim().slice(0, NAME_MAX).trim();
+  return name || previous;
+}
+
+export function setName(state, character, input) {
+  const name = sanitizeName(input, state.names[character]);
+  if (name === state.names[character]) return state;
+  return Object.assign({}, state, { names: Object.assign({}, state.names, { [character]: name }) });
+}
+
+// Fresh progress, but the parents' choices for names and music stay.
+export function resetProgress(state) {
+  return Object.assign(newState(), { names: Object.assign({}, state.names), music: state.music });
+}

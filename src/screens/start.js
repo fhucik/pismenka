@@ -11,6 +11,7 @@ export function render(root, ctx) {
     if (done) return;
     done = true;
     ctx.audio.unlock();
+    ctx.music.start();
     ctx.audio.sfx('sparkle');
     ctx.go('home');
   });

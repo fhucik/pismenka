@@ -1,6 +1,6 @@
 // Home: the friend in its scene, the star jar, and three sticker buttons (play, album, wardrobe).
 // After the mermaid hatches, two little heads switch between Dominik's meadow and Elen's reef.
-// The top-left corner stays empty: the parents' long-press lives there (Task 8).
+// The top-left corner has no visible element: holding it for 3 s opens the parents' corner.
 import { ICONS } from '../art/ui.js';
 import { unicornAnchors } from '../art/unicorn.js';
 import { mermaidAnchors } from '../art/mermaid.js';
@@ -81,6 +81,17 @@ export function render(root, ctx) {
   }
   screen.appendChild(buttons);
 
+  // Parents' corner: a hidden 100x100 area in the top-left; a 3 s hold opens it.
+  const corner = el('div', 'parent-corner');
+  let hold = null;
+  const cancelHold = () => { if (hold !== null) { clearTimeout(hold); hold = null; } };
+  corner.addEventListener('pointerdown', () => {
+    cancelHold();
+    hold = setTimeout(() => { hold = null; nav.go(null, 'parent'); }, 3000);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'pointerleave']) corner.addEventListener(type, cancelHold);
+  screen.appendChild(corner);
+
   root.appendChild(screen);
-  return () => life.end();
+  return () => { cancelHold(); life.end(); };
 }

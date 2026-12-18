@@ -9,6 +9,8 @@ import * as game from './screens/game.js';
 import * as reward from './screens/reward.js';
 import * as wardrobe from './screens/wardrobe.js';
 import * as album from './screens/album.js';
+import * as parent from './screens/parent.js';
+import * as music from './music.js';
 
 let state = loadState();
 
@@ -19,8 +21,10 @@ const ctx = {
     saveState(state);
   },
   audio,
+  music,
   go,
 };
 
-init(document.getElementById('app'), ctx, { start, home, intro, game, reward, wardrobe, album });
+init(document.getElementById('app'), ctx, { start, home, intro, game, reward, wardrobe, album, parent });
+music.setEnabled(state.music);
 go('start');
