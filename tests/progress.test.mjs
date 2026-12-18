@@ -1,0 +1,153 @@
+import { test, assert, assertEqual, done } from './harness.mjs';
+import { DEFAULT_ORDER, characterOf } from '../src/letters.js';
+import {
+  newState, today, introduce, recordAnswer, learnedCount, growthStage, mermaidUnlocked,
+  inProgress, nextNewLetter, effectiveOrder, UNICORN_ACC, MERMAID_ACC,
+} from '../src/progress.js';
+
+const ok = { firstTry: true, correct: true };
+
+function answer(state, id, a, day) {
+  return recordAnswer(state, id, a, day).state;
+}
+
+function withLearned(n) {
+  let s = newState();
+  for (const id of DEFAULT_ORDER.slice(0, n)) {
+    s = introduce(s, id);
+    s = answer(s, id, ok, '2026-01-01');
+    s = answer(s, id, ok, '2026-01-01');
+    s = answer(s, id, ok, '2026-01-02');
+  }
+  return s;
+}
+
+test('newState has names Dominik and Elen', () => {
+  const s = newState();
+  assertEqual(s.names, { unicorn: 'Dominik', mermaid: 'Elen' });
+  assertEqual(s.version, 1);
+  assertEqual(s.introducedOrder, []);
+  assertEqual(s.active, 'unicorn');
+});
+
+test('accessory id lists have 16 and 15 unique ids', () => {
+  assertEqual(UNICORN_ACC.length, 16);
+  assertEqual(MERMAID_ACC.length, 15);
+  assertEqual(new Set(UNICORN_ACC).size, 16);
+  assertEqual(new Set(MERMAID_ACC).size, 15);
+});
+
+test('today uses local date', () => {
+  assertEqual(today(new Date(2026, 0, 1, 23, 30)), '2026-01-01');
+});
+
+test('learned only after 3 first-try correct across 2 days', () => {
+  let s = introduce(newState(), 'A');
+  for (let i = 0; i < 3; i++) s = answer(s, 'A', ok, '2026-01-01');
+  assertEqual(s.letters.A.learned, false);
+  s = answer(s, 'A', ok, '2026-01-02');
+  assertEqual(s.letters.A.learned, true);
+});
+
+test('2 first-try on day 1 plus 1 on day 2 is learned', () => {
+  let s = introduce(newState(), 'A');
+  s = answer(s, 'A', ok, '2026-01-01');
+  s = answer(s, 'A', ok, '2026-01-01');
+  s = answer(s, 'A', ok, '2026-01-02');
+  assertEqual(s.letters.A.learned, true);
+});
+
+test('wrong answer increments wrong, not firstTryCorrect', () => {
+  let s = introduce(newState(), 'A');
+  s = answer(s, 'A', { firstTry: true, correct: false }, '2026-01-01');
+  assertEqual(s.letters.A.wrong, 1);
+  assertEqual(s.letters.A.firstTryCorrect, 0);
+});
+
+test('first correct answer gives accessory once', () => {
+  let s = introduce(newState(), 'A');
+  const r1 = recordAnswer(s, 'A', ok, '2026-01-01');
+  assertEqual(r1.newAccessory, UNICORN_ACC[0]);
+  assertEqual(r1.state.accessories.unicorn, [UNICORN_ACC[0]]);
+  const r2 = recordAnswer(r1.state, 'A', ok, '2026-01-01');
+  assertEqual(r2.newAccessory, null);
+  assertEqual(r2.state.accessories.unicorn.length, 1);
+});
+
+test('accessory goes to the right character, Nth earned is ACC[N]', () => {
+  let s = newState();
+  for (const id of DEFAULT_ORDER.slice(0, 16)) {
+    s = introduce(s, id);
+    const r = recordAnswer(s, id, ok, '2026-01-01');
+    s = r.state;
+  }
+  assertEqual(s.accessories.unicorn, UNICORN_ACC);
+  assertEqual(s.accessories.mermaid, []);
+  s = introduce(s, 'B');
+  const r = recordAnswer(s, 'B', ok, '2026-01-01');
+  assertEqual(r.newAccessory, MERMAID_ACC[0]);
+  assertEqual(r.state.accessories.mermaid, [MERMAID_ACC[0]]);
+  assertEqual(r.state.accessories.unicorn.length, 16);
+});
+
+test('stars +1 only for firstTry correct', () => {
+  let s = introduce(newState(), 'A');
+  s = answer(s, 'A', { firstTry: false, correct: true }, '2026-01-01');
+  assertEqual(s.stars, 0);
+  s = answer(s, 'A', { firstTry: true, correct: false }, '2026-01-01');
+  assertEqual(s.stars, 0);
+  s = answer(s, 'A', ok, '2026-01-01');
+  assertEqual(s.stars, 1);
+});
+
+test('functions do not mutate input', () => {
+  const s0 = newState();
+  const before = JSON.stringify(s0);
+  const s1 = introduce(s0, 'A');
+  recordAnswer(s1, 'A', ok, '2026-01-01');
+  assertEqual(JSON.stringify(s0), before);
+});
+
+test('growthStage and mermaidUnlocked', () => {
+  const stages = [[0, 0], [3, 0], [4, 1], [15, 4], [16, 5]];
+  for (const [n, stage] of stages) {
+    const s = withLearned(n);
+    assertEqual(learnedCount(s, 'unicorn'), n);
+    assertEqual(growthStage(s, 'unicorn'), stage, 'learned ' + n);
+    assertEqual(mermaidUnlocked(s), n >= 16, 'unlock at ' + n);
+  }
+});
+
+test('nextNewLetter is null with 3 in progress, otherwise next by order', () => {
+  let s = newState();
+  assertEqual(nextNewLetter(s), 'A');
+  s = introduce(s, 'A');
+  s = introduce(s, 'M');
+  assertEqual(inProgress(s), ['A', 'M']);
+  assertEqual(nextNewLetter(s), 'E');
+  s = introduce(s, 'E');
+  assertEqual(nextNewLetter(s), null);
+  s = answer(s, 'A', ok, '2026-01-01');
+  s = answer(s, 'A', ok, '2026-01-01');
+  s = answer(s, 'A', ok, '2026-01-02');
+  assertEqual(inProgress(s), ['M', 'E']);
+  assertEqual(nextNewLetter(s), 'O');
+});
+
+test('nextNewLetter honors knownFirst', () => {
+  const s = Object.assign(newState(), { knownFirst: ['S', 'Ř'] });
+  assertEqual(nextNewLetter(s), 'S');
+});
+
+test('editing knownFirst after introducing does not reshuffle characters', () => {
+  let s = introduce(introduce(newState(), 'A'), 'M');
+  s = Object.assign({}, s, { knownFirst: ['Ř'] });
+  assertEqual(characterOf('A', effectiveOrder(s)), 'unicorn');
+  assertEqual(characterOf('M', effectiveOrder(s)), 'unicorn');
+  assertEqual(nextNewLetter(s), 'Ř');
+  assertEqual(effectiveOrder(s).slice(0, 3), ['A', 'M', 'Ř']);
+  assertEqual(effectiveOrder(s).length, 31);
+  assertEqual(new Set(effectiveOrder(s)).size, 31);
+});
+
+done();

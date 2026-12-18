@@ -1,0 +1,121 @@
+// Progress model: pure functions, every update returns a new state.
+import { LETTERS, orderFor, characterOf } from './letters.js';
+
+// Accessory ids in the order they are earned. The art module draws exactly these.
+export const UNICORN_ACC = [
+  'pink-bow', 'star-forehead', 'rainbow-mane', 'fairy-wings',
+  'flower-wreath', 'heart-necklace', 'glitter-hooves', 'moon-charm',
+  'butterfly-clip', 'sparkly-saddle', 'rainbow-tail', 'cloud-slippers',
+  'golden-bells', 'ribbon-braid', 'sun-pendant', 'diamond-tiara',
+];
+export const MERMAID_ACC = [
+  'pearl-necklace', 'shell-crown', 'glitter-tail', 'starfish-clip',
+  'coral-bracelet', 'seaweed-ribbon', 'bubble-wand', 'sea-flower',
+  'rainbow-scales', 'shell-top', 'pearl-earrings', 'dolphin-friend',
+  'sparkle-fin', 'moonstone-pendant', 'sea-queen-tiara',
+];
+
+const ACC = { unicorn: UNICORN_ACC, mermaid: MERMAID_ACC };
+
+function newLetter() {
+  return { introduced: false, firstTryCorrect: 0, days: [], wrong: 0, learned: false, accessoryGiven: false };
+}
+
+export function newState() {
+  const letters = {};
+  for (const l of LETTERS) letters[l.id] = newLetter();
+  return {
+    version: 1,
+    letters,
+    introducedOrder: [],
+    stars: 0,
+    accessories: { unicorn: [], mermaid: [] },
+    worn: { unicorn: [], mermaid: [] },
+    names: { unicorn: 'Dominik', mermaid: 'Elen' },
+    knownFirst: [],
+    music: true,
+    active: 'unicorn',
+  };
+}
+
+// Local date as YYYY-MM-DD (not UTC).
+export function today(date = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  return date.getFullYear() + '-' + p(date.getMonth() + 1) + '-' + p(date.getDate());
+}
+
+// Introduced letters (in introduction order), then parent's known letters, then the default order.
+export function effectiveOrder(state) {
+  const intro = state.introducedOrder;
+  return intro.concat(orderFor(state.knownFirst).filter((id) => !intro.includes(id)));
+}
+
+function withLetter(state, id, patch) {
+  const letters = Object.assign({}, state.letters);
+  letters[id] = Object.assign({}, state.letters[id] || newLetter(), patch);
+  return Object.assign({}, state, { letters });
+}
+
+export function introduce(state, letterId) {
+  if ((state.letters[letterId] || {}).introduced) return state;
+  const next = withLetter(state, letterId, { introduced: true });
+  next.introducedOrder = state.introducedOrder.concat([letterId]);
+  return next;
+}
+
+export function recordAnswer(state, letterId, { firstTry, correct }, day) {
+  const cur = state.letters[letterId] || newLetter();
+  const patch = {};
+  let stars = state.stars;
+  if (!correct) {
+    patch.wrong = cur.wrong + 1;
+  } else if (firstTry) {
+    patch.firstTryCorrect = cur.firstTryCorrect + 1;
+    patch.days = cur.days.includes(day) ? cur.days : cur.days.concat([day]);
+    stars += 1;
+  }
+  let newAccessory = null;
+  let accessories = state.accessories;
+  if (correct && cur.introduced && !cur.accessoryGiven) {
+    const ch = characterOf(letterId, effectiveOrder(state));
+    const id = ACC[ch][state.accessories[ch].length];
+    if (id) {
+      newAccessory = id;
+      accessories = Object.assign({}, accessories, { [ch]: accessories[ch].concat([id]) });
+    }
+    patch.accessoryGiven = true;
+  }
+  const merged = Object.assign({}, cur, patch);
+  patch.learned = merged.firstTryCorrect >= 3 && merged.days.length >= 2;
+  const next = withLetter(state, letterId, patch);
+  next.stars = stars;
+  next.accessories = accessories;
+  return { state: next, newAccessory };
+}
+
+function lettersOf(state, character) {
+  const order = effectiveOrder(state);
+  return order.filter((id) => characterOf(id, order) === character);
+}
+
+export function learnedCount(state, character) {
+  return lettersOf(state, character).filter((id) => (state.letters[id] || {}).learned).length;
+}
+
+export function growthStage(state, character) {
+  const total = lettersOf(state, character).length;
+  return Math.min(5, Math.floor((learnedCount(state, character) * 5) / total));
+}
+
+export function mermaidUnlocked(state) {
+  return growthStage(state, 'unicorn') >= 5;
+}
+
+export function inProgress(state) {
+  return state.introducedOrder.filter((id) => !state.letters[id].learned);
+}
+
+export function nextNewLetter(state) {
+  if (inProgress(state).length >= 3) return null;
+  return effectiveOrder(state).find((id) => !state.letters[id].introduced) || null;
+}
