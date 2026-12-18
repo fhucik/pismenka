@@ -129,6 +129,11 @@ export function nextNewLetter(state) {
   return order.find((id) => !state.letters[id].introduced && (!open || characterOf(id, order) === open)) || null;
 }
 
+// Adds stars (never negative, never fractional); letters and everything else stay as they are.
+export function addStars(state, n) {
+  return Object.assign({}, state, { stars: state.stars + Math.max(0, n | 0) });
+}
+
 // Puts an earned accessory on the character, or takes it off.
 export function toggleWorn(state, character, accessoryId) {
   const current = state.worn[character] || [];

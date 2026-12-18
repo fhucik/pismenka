@@ -2,7 +2,7 @@ import { test, assert, assertEqual, done } from './harness.mjs';
 import { DEFAULT_ORDER, characterOf } from '../src/letters.js';
 import {
   newState, today, introduce, recordAnswer, learnedCount, growthStage, mermaidUnlocked,
-  inProgress, nextNewLetter, effectiveOrder, UNICORN_ACC, MERMAID_ACC,
+  inProgress, nextNewLetter, effectiveOrder, addStars, UNICORN_ACC, MERMAID_ACC,
 } from '../src/progress.js';
 
 const ok = { firstTry: true, correct: true };
@@ -176,6 +176,16 @@ test('a letter with 3 first-try answers on the same day no longer blocks a new l
   for (let i = 0; i < 3; i++) s = answer(s, 'A', ok, '2026-01-01');
   assertEqual(inProgress(s), ['M', 'E']);
   assertEqual(nextNewLetter(s), 'O');
+});
+
+test('addStars adds stars without touching letters and without mutating', () => {
+  const s0 = newState();
+  const before = JSON.stringify(s0);
+  const s1 = addStars(s0, 2);
+  assertEqual(s1.stars, 2);
+  assertEqual(JSON.stringify(s1.letters), JSON.stringify(s0.letters));
+  assertEqual(JSON.stringify(s0), before);
+  assertEqual(addStars(s1, -3).stars, 2);
 });
 
 done();
