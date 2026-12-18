@@ -23,7 +23,7 @@ function startRound(ctx) {
   ctx.go('intro', {
     letter: round.newLetter,
     character,
-    next: () => ctx.go('trace', { letter: round.newLetter, character, next: () => ctx.go('game', play) }),
+    next: () => ctx.go('trace', { letter: round.newLetter, character, next: () => ctx.go('puzzle', { letter: round.newLetter, character, next: () => ctx.go('game', play) }) }),
   });
   return null;
 }
