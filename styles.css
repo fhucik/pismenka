@@ -448,3 +448,4 @@ html, body {
 .puzzle-piece.placed .puzzle-tile { background: none; border-color: transparent; }
 .puzzle-clip { position: absolute; inset: 0 -1px -1px 0; overflow: hidden; border-radius: 16px; }
 .puzzle-piece.placed .puzzle-clip { border-radius: 0; } /* the 1px bleed hides the seam between snapped pieces */
+.parent-wait { margin-top: 16px; font-weight: 600; }

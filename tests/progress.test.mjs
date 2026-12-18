@@ -1,6 +1,7 @@
 import { test, assert, assertEqual, done } from './harness.mjs';
 import { DEFAULT_ORDER, characterOf } from '../src/letters.js';
 import {
+  newLetterWait,
   newState, today, introduce, recordAnswer, learnedCount, growthStage, mermaidUnlocked,
   inProgress, nextNewLetter, effectiveOrder, addStars, UNICORN_ACC, MERMAID_ACC,
 } from '../src/progress.js';
@@ -183,6 +184,16 @@ test('addStars adds stars without touching letters and without mutating', () => 
   assertEqual(JSON.stringify(s1.letters), JSON.stringify(s0.letters));
   assertEqual(JSON.stringify(s0), before);
   assertEqual(addStars(s1, -3).stars, 2);
+});
+
+test('newLetterWait says why no new letter comes', () => {
+  assertEqual(newLetterWait(newState()), null);
+  let s = introduce(introduce(introduce(withLearned(8), 'U'), 'P'), 'V');
+  assertEqual(newLetterWait(s), { reason: 'learning', letters: ['U', 'P', 'V'] });
+  s = withLearned(15);
+  s = introduce(s, DEFAULT_ORDER[15]);
+  assertEqual(newLetterWait(s), { reason: 'unicorn', letters: [DEFAULT_ORDER[15]] });
+  assertEqual(newLetterWait(withLearned(16)), null);
 });
 
 done();

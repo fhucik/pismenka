@@ -1,6 +1,6 @@
 // Parents' corner: a plain readable Czech form (the only screen with text meant for adults).
 import { DEFAULT_ORDER, LETTERS } from '../letters.js';
-import { toggleKnown, setName, resetProgress, NAME_MAX } from '../progress.js';
+import { toggleKnown, setName, resetProgress, NAME_MAX, LEARNED_AT, newLetterWait } from '../progress.js';
 import { el, sceneLayer } from './common.js';
 
 const BY_ID = Object.fromEntries(LETTERS.map((l) => [l.id, l]));
@@ -13,7 +13,7 @@ function section(title, intro) {
 }
 
 function knownLetters(ctx, root) {
-  const s = section('Známá písmena', 'Označ písmena, která už dcera zná. Přijdou na řadu jako první. Písmena, která se už v appce učí, nejdou změnit.');
+  const s = section('Známá písmena', 'Označ písmena, která už dcera zná. Přijdou na řadu jako první. Písmena, která se už v appce učí, nejdou změnit. U nich vidíš, jestli je umí, nebo kolikrát je napoprvé poznala.');
   const grid = el('div', 'parent-letters');
   const boxes = {};
   for (const id of DEFAULT_ORDER) {
@@ -31,10 +31,20 @@ function knownLetters(ctx, root) {
     boxes[id] = box;
     label.appendChild(box);
     label.appendChild(el('span', 'parent-glyph', l.glyph));
-    if (introduced) label.appendChild(el('span', 'parent-sub', 'už se učí'));
+    if (introduced) {
+      const st = ctx.state.letters[id];
+      label.appendChild(el('span', 'parent-sub', st.learned ? 'umí ✓' : 'učí se ' + Math.min(st.firstTryCorrect, LEARNED_AT) + '/' + LEARNED_AT));
+    }
     grid.appendChild(label);
   }
   s.appendChild(grid);
+  const wait = newLetterWait(ctx.state);
+  if (wait) {
+    const glyphs = wait.letters.map((id) => BY_ID[id].glyph).join(', ');
+    s.appendChild(el('p', 'parent-note parent-wait', wait.reason === 'learning'
+      ? 'Nové písmeno přijde, až se dcera naučí jedno z písmen ' + glyphs + ' (' + LEARNED_AT + '× správně napoprvé).'
+      : 'Nové písmeno přijde, až umí všechna písmena jednorožce. Zbývá: ' + glyphs + '.'));
+  }
   root.appendChild(s);
 }
 

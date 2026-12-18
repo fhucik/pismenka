@@ -1,7 +1,7 @@
 // Service worker: precache everything, cache-first. The block between the markers is
 // rewritten by tools/build-sw.sh — do not edit it by hand.
 // <precache>
-const VERSION = '0e95f82d22';
+const VERSION = '9570825098';
 const PRECACHE = [
   './',
   './audio/again.m4a',

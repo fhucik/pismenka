@@ -134,6 +134,16 @@ export function nextNewLetter(state) {
   return order.find((id) => !state.letters[id].introduced && (!open || characterOf(id, order) === open)) || null;
 }
 
+// Why no new letter comes now (for the parents' corner): null when one will come,
+// 'learning' while 3 letters are still being learned, 'unicorn' while the mermaid still sleeps.
+export function newLetterWait(state) {
+  if (nextNewLetter(state)) return null;
+  const learning = inProgress(state);
+  if (learning.length >= 3) return { reason: 'learning', letters: learning };
+  if (!mermaidUnlocked(state)) return { reason: 'unicorn', letters: lettersOf(state, 'unicorn').filter((id) => !state.letters[id].learned) };
+  return null;
+}
+
 // Adds stars (never negative, never fractional); letters and everything else stay as they are.
 export function addStars(state, n) {
   return Object.assign({}, state, { stars: state.stars + Math.max(0, n | 0) });
