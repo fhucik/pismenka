@@ -29,10 +29,10 @@ Průběh nového písmene: **úvod** (písmeno, obrázek, „m… jako medvěd�
 - Velké písmeno uprostřed obrazovky jako jemná světlá předloha (barva postavy, průhledná) s tečkovaným okrajem. Postava stojí u kraje jako v ostatních obrazovkách.
 - Prst kreslí silnou čarou v barvě postavy, tloušťka zhruba jako tah písmene.
 - Hlas na začátku: „Obtáhni písmenko prstem.“
-- **Hotovo**, když čára pokryje aspoň **60 %** předlohy. Čmárání mimo předlohu se nepočítá ani netrestá. Pak přijde pochvala, třpytky a hvězdička do skleničky, kresba se smaže a jde se znovu.
+- **Hotovo**, když čára pokryje aspoň **75 %** předlohy. Čmárání mimo předlohu se nepočítá ani netrestá. Pak přijde pochvala, třpytky a hvězdička do skleničky, kresba se smaže a jde se znovu.
 - Nahoře jsou 3 prázdné hvězdičky, každé obtažení jednu rozsvítí. Po třetím se jde na puzzle.
 - Tlačítko **„Smazat“** kresbu vymaže a dá se začít znovu.
-- Pojistka proti zaseknutí: když po 25 vteřinách kreslení pořád není 60 %, ozve se nápověda („Zkus to celé obtáhnout“). Po 45 vteřinách se obtažení uzná, aby se nikdy nezasekla.
+- Pojistka proti zaseknutí: když po 25 vteřinách kreslení pořád není 75 %, ozve se nápověda („Zkus to celé obtáhnout“). Po 45 vteřinách se obtažení uzná, aby se nikdy nezasekla.
 
 ## Puzzle (moje volby, k připomínkám)
 

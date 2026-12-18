@@ -118,3 +118,4 @@ Návrh schválen rodičem 2026-12-18.
 - Nové písmeno: úvod → obtahování 3× → puzzle ze 4 dílků → hledání (viz 2026-12-18-obtahovani-puzzle-design.md).
 - Jednorožec už neroste: od začátku je dospělý (stupeň 4, bez korunky), aby na něm byly doplňky dobře vidět. Na domovské obrazovce je větší. Mořská panna se probudí, až jsou naučená všechna jednorožcova písmenka; její růst zůstává.
 - Pomalé písmeno neblokuje: když 2 kola po sobě nepřijde nové písmeno (3 se ještě učí), přijde i tak; nejvýš 4 rozučená najednou. Rodičovská část ukazuje u písmen „umí ✓ / učí se n/3“ a proč nové nepřichází.
+- Obtahování se vyhodnocuje, až prst 1,5 s odpočívá (nikdy během kreslení), uznává se 75 % tvaru, nápověda po 40 s, uznání i bez pokrytí po 90 s. Malé doplňky obou kamarádů jsou kresleny 1,3–2× větší. Y = Yetti 🏔️.

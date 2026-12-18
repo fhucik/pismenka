@@ -126,8 +126,8 @@ function dolphin(x, y, s) {
 // ---------- Dominik's accessories ----------
 
 const UNICORN_ART = {
-  'pink-bow': { layer: 'head', draw: (A) => bow(A.earR[0] + A.hr * 0.06, A.earR[1] + A.hr * 0.08, A.hr * 0.24, COL.pink, '#FF6FB5') },
-  'star-forehead': { layer: 'head', draw: (A) => `<path d="${starPath(A.forehead[0], A.forehead[1], A.hr * 0.14)}" fill="${GOLD}" stroke="${INK}" stroke-width="2.5"/>` },
+  'pink-bow': { layer: 'head', grow: [1.8, (A) => [A.earR[0] + A.hr * 0.06, A.earR[1] + A.hr * 0.08]], draw: (A) => bow(A.earR[0] + A.hr * 0.06, A.earR[1] + A.hr * 0.08, A.hr * 0.24, COL.pink, '#FF6FB5') },
+  'star-forehead': { layer: 'head', grow: [1.9, (A) => A.forehead], draw: (A) => `<path d="${starPath(A.forehead[0], A.forehead[1], A.hr * 0.14)}" fill="${GOLD}" stroke="${INK}" stroke-width="2.5"/>` },
   'rainbow-mane': { layer: 'front', palette: true, draw: (A) => twinkle(A.maneSide[0] - A.hr * 0.1, A.maneSide[1] - A.hr * 0.5, A.hr * 0.16, '#fff', 'sparkle', 0.4) },
   'fairy-wings': {
     layer: 'behind', draw: (A) => {
@@ -151,24 +151,24 @@ const UNICORN_ART = {
   'heart-necklace': {
     layer: 'body', draw: (A) => {
       const { hx, hy, hr } = A;
-      return chainArc(hx - hr * 0.55, hy + hr * 0.6, hx, hy + hr * 1.25, hx + hr * 0.55, hy + hr * 0.6, 3.5) +
-        `<path d="${heartPath(hx, hy + hr * 1.05, hr * 0.14)}" fill="${COL.pink}" stroke="${INK}" stroke-width="2.5"/>`;
+      return chainArc(hx - hr * 0.55, hy + hr * 0.6, hx, hy + hr * 1.25, hx + hr * 0.55, hy + hr * 0.6, 5) +
+        `<path d="${heartPath(hx, hy + hr * 1.08, hr * 0.28)}" fill="${COL.pink}" stroke="${INK}" stroke-width="3"/>`;
     },
   },
   'glitter-hooves': {
     layer: 'limbs', draw: (A) => A.hooves.map(([x, g]) => `<path d="${hoofPath(x, g, A.lw)}" fill="#FFB8DD" stroke="${INK}" stroke-width="3"/>` +
-      `<circle cx="${r1(x - A.lw * 0.2)}" cy="${r1(g - A.lw * 0.35)}" r="2" fill="#fff"/><circle cx="${r1(x + A.lw * 0.15)}" cy="${r1(g - A.lw * 0.2)}" r="1.8" fill="${GOLD}"/><circle cx="${r1(x + A.lw * 0.05)}" cy="${r1(g - A.lw * 0.45)}" r="1.5" fill="#fff"/>`).join('') +
-      twinkle(A.hooves[3][0] + A.lw * 0.9, A.hooves[3][1] - A.lw * 0.9, 8, '#fff', 'sparkle', 0.5),
+      `<circle cx="${r1(x - A.lw * 0.2)}" cy="${r1(g - A.lw * 0.35)}" r="3.6" fill="#fff"/><circle cx="${r1(x + A.lw * 0.18)}" cy="${r1(g - A.lw * 0.2)}" r="3.2" fill="${GOLD}"/><circle cx="${r1(x + A.lw * 0.05)}" cy="${r1(g - A.lw * 0.5)}" r="2.6" fill="#fff"/>`).join('') +
+      twinkle(A.hooves[3][0] + A.lw * 0.9, A.hooves[3][1] - A.lw * 1.1, 16, '#fff', 'sparkle', 0.5) + twinkle(A.hooves[0][0] - A.lw * 0.9, A.hooves[0][1] - A.lw * 1.2, 12, GOLD, 'sparkle', 1),
   },
   'moon-charm': {
-    layer: 'mane', draw: (A) => {
+    layer: 'front', grow: [2, (A) => [A.maneSide[0] + A.hr * 0.05, A.maneSide[1] - A.hr * 0.3]], draw: (A) => {
       const [x, y] = A.maneSide; const s = A.hr * 0.18;
       const mx = x + A.hr * 0.05, my = y - A.hr * 0.3;
       return `<path d="M${P(mx + s * 0.2, my - s)}A${r1(s)} ${r1(s)} 0 1 0 ${P(mx + s * 0.2, my + s)}A${r1(s * 0.75)} ${r1(s * 0.75)} 0 1 1 ${P(mx + s * 0.2, my - s)}Z" fill="${GOLD}" stroke="${INK}" stroke-width="2.5"/>` +
         `<circle cx="${r1(mx - s * 0.45)}" cy="${r1(my - s * 0.2)}" r="${r1(s * 0.12)}" fill="#fff"/>`;
     },
   },
-  'butterfly-clip': { layer: 'head', draw: (A) => butterfly(A.hx - A.hr * 0.8, A.hy - A.hr * 0.42, A.hr * 0.2) },
+  'butterfly-clip': { layer: 'head', grow: [1.9, (A) => [A.hx - A.hr * 0.8, A.hy - A.hr * 0.42]], draw: (A) => butterfly(A.hx - A.hr * 0.8, A.hy - A.hr * 0.42, A.hr * 0.2) },
   'sparkly-saddle': {
     layer: 'body', draw: (A) => {
       const { rx, ry, bx, by } = A; const cx = A.back[0], w = rx * 0.42, depth = ry * 0.75;
@@ -193,7 +193,7 @@ const UNICORN_ART = {
     },
   },
   'rainbow-tail': { layer: 'tail', palette: true, draw: (A) => twinkle(A.tailBase[0] - A.tailL * 0.7, A.tailBase[1] + A.tailL * 0.15, 10, '#fff', 'sparkle', 1.1) },
-  'cloud-slippers': { layer: 'limbs', draw: (A) => A.hooves.map(([x, g]) => cloudPuff(x, g - A.lw * 0.72, A.lw * 0.72)).join('') },
+  'cloud-slippers': { layer: 'limbs', draw: (A) => A.hooves.map(([x, g]) => cloudPuff(x, g - A.lw * 0.8, A.lw * 1.05)).join('') },
   'golden-bells': {
     layer: 'body', draw: (A) => {
       const { bx, by, rx, ry } = A;
@@ -201,7 +201,7 @@ const UNICORN_ART = {
       let s = `<path d="M${P(x0, y0)}Q${P(cx, cy)} ${P(x1, y1)}" fill="none" stroke="${COL.pink}" stroke-width="5" stroke-linecap="round"/>`;
       for (const t of [0.22, 0.5, 0.78]) {
         const u = 1 - t, x = u * u * x0 + 2 * u * t * cx + t * t * x1, y = u * u * y0 + 2 * u * t * cy + t * t * y1;
-        const b = 7.5 * Math.max(0.8, A.kb);
+        const b = 11 * Math.max(0.8, A.kb);
         s += `<path d="M${P(x - b, y + b * 1.4)}Q${P(x - b, y)} ${P(x, y)}Q${P(x + b, y)} ${P(x + b, y + b * 1.4)}Z" fill="${GOLD}" stroke="${INK}" stroke-width="2.2"/>` +
           `<circle cx="${r1(x)}" cy="${r1(y + b * 1.5)}" r="${r1(b * 0.3)}" fill="${GOLD_DEEP}" stroke="${INK}" stroke-width="1.5"/>`;
       }
@@ -220,7 +220,7 @@ const UNICORN_ART = {
   'sun-pendant': {
     layer: 'body', draw: (A) => {
       const { hx, hy, hr } = A;
-      const sx = hx - hr * 0.62, sy = hy + hr * 1.32, r = hr * 0.13;
+      const sx = hx - hr * 0.62, sy = hy + hr * 1.36, r = hr * 0.22;
       let rays = '';
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2;
@@ -250,11 +250,11 @@ const MERMAID_ART = {
   'pearl-necklace': {
     layer: 'body', draw: (A) => {
       const { cx, ny, sw, th } = A;
-      return beadsOnArc(cx - sw * 0.55, ny + 2, cx, ny + th * 0.26, cx + sw * 0.55, ny + 2, 7, 3.6 + A.k * 1.2, ['pearl']);
+      return beadsOnArc(cx - sw * 0.55, ny + 2, cx, ny + th * 0.26, cx + sw * 0.55, ny + 2, 7, 6.5 + A.k * 2, ['pearl']);
     },
   },
   'shell-crown': {
-    layer: 'head', draw: (A, worn) => {
+    layer: 'head', grow: [1.6, (A) => [A.crownBase[0], A.crownBase[1] + A.hr * 0.15]], draw: (A, worn) => {
       if (worn.includes('sea-queen-tiara')) return '';
       const [x, y] = A.crownBase; const s = A.hr * 0.22;
       return shell(x - s * 1.25, y + s * 0.7, s * 0.85, '#FFD3C4', '#F58F96', -24) + shell(x + s * 1.25, y + s * 0.7, s * 0.85, '#FFD3C4', '#F58F96', 24) +
@@ -267,27 +267,27 @@ const MERMAID_ART = {
       [0.15, 0.32, 0.5, 0.68, 0.82].forEach((t, i) => {
         const p = bez(A.tailC, t);
         const o = (i % 2 ? 1 : -1) * A.tw2 * 0.18 * (1 - t * 0.6);
-        s += `<circle cx="${r1(p[0] + o)}" cy="${r1(p[1] + 4)}" r="2.6" fill="#fff"/><circle cx="${r1(p[0] - o * 0.6)}" cy="${r1(p[1] - 6)}" r="2" fill="${GOLD}"/>`;
+        s += `<circle cx="${r1(p[0] + o)}" cy="${r1(p[1] + 4)}" r="5" fill="#fff" stroke="${INK}" stroke-width="1.5"/><circle cx="${r1(p[0] - o * 0.6)}" cy="${r1(p[1] - 6)}" r="4" fill="${GOLD}" stroke="${INK}" stroke-width="1.5"/>`;
       });
       const p = bez(A.tailC, 0.42);
-      return s + twinkle(p[0] + A.tw2 * 0.05, p[1] + 2, 9, '#fff', 'sparkle', 0.6);
+      return s + twinkle(p[0] + A.tw2 * 0.05, p[1] + 2, 18, '#fff', 'sparkle', 0.6);
     },
   },
   'starfish-clip': {
-    layer: 'head', draw: (A) => {
+    layer: 'head', grow: [1.8, (A) => [A.hairR[0] + A.hr * 0.05, A.hairR[1] + A.hr * 0.05]], draw: (A) => {
       const [x, y] = A.hairR; const R = A.hr * 0.2;
       return `<path d="${smooth(starPts(x + A.hr * 0.05, y + A.hr * 0.05, R, R * 0.52))}" fill="${COL.orange}" stroke="${INK}" stroke-width="2.5"/>` +
         `<circle cx="${r1(x + A.hr * 0.05)}" cy="${r1(y + A.hr * 0.05)}" r="2.2" fill="#fff"/><circle cx="${r1(x + A.hr * 0.05)}" cy="${r1(y + A.hr * 0.05 - R * 0.5)}" r="1.8" fill="#fff"/><circle cx="${r1(x + A.hr * 0.05 + R * 0.45)}" cy="${r1(y + A.hr * 0.05 - R * 0.1)}" r="1.8" fill="#fff"/>`;
     },
   },
   'coral-bracelet': {
-    layer: 'limbs', draw: (A) => {
+    layer: 'limbs', grow: [1.8, (A) => A.wristL], draw: (A) => {
       const [x, y] = A.wristL;
       return beadsOnArc(x - 10, y - 3, x, y + 7, x + 10, y - 3, 5, 3.8, [COL.coral, '#FF7A8A', COL.coral, '#FF7A8A', COL.coral]);
     },
   },
   'seaweed-ribbon': {
-    layer: 'tail', draw: (A) => {
+    layer: 'tail', grow: [1.5, (A) => bez(A.tailC, 0.86)], draw: (A) => {
       const p = bez(A.tailC, 0.86); const s = 12 * Math.max(0.85, A.kb);
       return `<path d="M${P(p[0] - 4, p[1] + 6)}q-6 10 0 16t-2 12M${P(p[0] + 4, p[1] + 6)}q8 8 2 14t4 12" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>` +
         `<path d="M${P(p[0] - 4, p[1] + 6)}q-6 10 0 16t-2 12M${P(p[0] + 4, p[1] + 6)}q8 8 2 14t4 12" fill="none" stroke="#6FCF97" stroke-width="4.5" stroke-linecap="round"/>` +
@@ -295,7 +295,7 @@ const MERMAID_ART = {
     },
   },
   'bubble-wand': {
-    layer: 'front', draw: (A) => {
+    layer: 'front', grow: [1.35, (A) => A.handR], draw: (A) => {
       const [x, y] = A.handR; const k = Math.max(0.8, A.kb);
       const tx = x + 26 * k, ty = y - 58 * k;
       return `<path d="M${P(x - 2, y + 6)}L${P(tx, ty + 12 * k)}" stroke="${INK}" stroke-width="7" stroke-linecap="round" fill="none"/>` +
@@ -306,10 +306,10 @@ const MERMAID_ART = {
         bubble(tx + 26 * k, ty - 18 * k, 10 * k) + bubble(tx + 10 * k, ty - 40 * k, 7 * k) + bubble(tx + 34 * k, ty - 44 * k, 5 * k);
     },
   },
-  'sea-flower': { layer: 'head', draw: (A) => flower(A.hairL[0] - A.hr * 0.05, A.hairL[1] + A.hr * 0.08, A.hr * 0.26, COL.coral, GOLD) },
+  'sea-flower': { layer: 'head', grow: [1.6, (A) => [A.hairL[0] - A.hr * 0.05, A.hairL[1] + A.hr * 0.08]], draw: (A) => flower(A.hairL[0] - A.hr * 0.05, A.hairL[1] + A.hr * 0.08, A.hr * 0.26, COL.coral, GOLD) },
   'rainbow-scales': { layer: 'tail', palette: true, draw: () => '' },
   'shell-top': {
-    layer: 'body', draw: (A) => {
+    layer: 'body', grow: [1.3, (A) => [A.cx, A.ny + A.th * 0.42]], draw: (A) => {
       const { cx, ny, th, sw } = A; const y = ny + th * 0.42, s = sw * 0.5;
       return `<path d="M${P(cx - sw * 0.95, ny + th * 0.2)}Q${P(cx, ny + th * 0.36)} ${P(cx + sw * 0.95, ny + th * 0.2)}" fill="none" stroke="${COL.pink}" stroke-width="3"/>` +
         shell(cx - s * 0.95, y, s, '#FFC7E3', '#F07FB4', 180) + shell(cx + s * 0.95, y, s, '#FFC7E3', '#F07FB4', 180);
@@ -317,7 +317,7 @@ const MERMAID_ART = {
   },
   'pearl-earrings': {
     layer: 'head', draw: (A) => {
-      const r = 3.5 + A.k * 1.5;
+      const r = 7 + A.k * 2.5;
       return pearl(A.earL[0] - 2, A.earL[1] + A.hr * 0.2, r) + pearl(A.earR[0] + 2, A.earR[1] + A.hr * 0.2, r);
     },
   },
@@ -330,14 +330,14 @@ const MERMAID_ART = {
   'sparkle-fin': {
     layer: 'tail', draw: (A) => {
       const [x, y] = A.finBase; const L = A.tw2 * 1.25;
-      return `<path d="${starPath(x + L * 0.9, y - L * 0.05, 7)}" fill="${GOLD}" stroke="${INK}" stroke-width="2"/>` +
-        `<path d="${starPath(x + L * 0.05, y - L * 0.85, 6)}" fill="${GOLD}" stroke="${INK}" stroke-width="2"/>` +
-        twinkle(x + L * 1.25, y - L * 0.55, 10, '#fff', 'sparkle', 0.2) + twinkle(x + L * 0.5, y - L * 0.65, 7, GOLD, 'sparkle', 1);
+      return `<path d="${starPath(x + L * 0.9, y - L * 0.05, 13)}" fill="${GOLD}" stroke="${INK}" stroke-width="2.5"/>` +
+        `<path d="${starPath(x + L * 0.05, y - L * 0.85, 11)}" fill="${GOLD}" stroke="${INK}" stroke-width="2.5"/>` +
+        twinkle(x + L * 1.25, y - L * 0.55, 18, '#fff', 'sparkle', 0.2) + twinkle(x + L * 0.5, y - L * 0.65, 13, GOLD, 'sparkle', 1);
     },
   },
   'moonstone-pendant': {
     layer: 'body', draw: (A) => {
-      const { cx, ny, th, sw } = A; const py = ny + th * 0.36, r = 5 + A.k * 2;
+      const { cx, ny, th, sw } = A; const py = ny + th * 0.4, r = 10 + A.k * 3;
       return chainArc(cx - sw * 0.7, ny + 3, cx - sw * 0.2, py - r, cx, py - r * 1.2, 2.2) + chainArc(cx + sw * 0.7, ny + 3, cx + sw * 0.2, py - r, cx, py - r * 1.2, 2.2) +
         `<path d="M${P(cx, py - r * 1.4)}Q${P(cx + r, py)} ${P(cx, py + r * 1.1)}Q${P(cx - r, py)} ${P(cx, py - r * 1.4)}Z" fill="#D7E8FF" stroke="${INK}" stroke-width="2.2"/>` +
         `<path d="M${P(cx - r * 0.3, py - r * 0.4)}L${P(cx - r * 0.2, py + r * 0.2)}" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>`;
@@ -376,7 +376,13 @@ export function accessoryLayer(kind, worn, A, layer) {
   let s = '';
   for (const id of worn) {
     const a = art[id];
-    if (a && a.layer === layer) s += a.draw(A, worn);
+    if (!a || a.layer !== layer) continue;
+    const drawn = a.draw(A, worn);
+    if (a.grow && drawn) {
+      // Small accessories are drawn bigger around the point they sit on, so a child sees them.
+      const [k, at] = a.grow; const [x, y] = at(A);
+      s += `<g transform="translate(${r1(x)} ${r1(y)}) scale(${k}) translate(${r1(-x)} ${r1(-y)})">${drawn}</g>`;
+    } else s += drawn;
   }
   return s;
 }
@@ -397,5 +403,6 @@ export function mermaidPalette(worn) {
   return {
     hair: '#FF9AAE', tail: '#3FC1C9', fin: COL.lavender,
     scales: worn.includes('rainbow-scales') ? RAINBOW : ['#9BEFD6', '#C9F7EA'],
+    scaleW: worn.includes('rainbow-scales') ? 0.5 : 0.28,
   };
 }

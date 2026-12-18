@@ -131,7 +131,7 @@ function body(A, pal, tailAcc) {
     for (const o of [-1, 1]) {
       const x = p[0] + o * w * 0.9, y = p[1] - (i % 2) * 2;
       const col = pal.scales[(i + (o > 0 ? 1 : 0)) % pal.scales.length];
-      s += `<path d="M${r1(x - w * 0.55)} ${r1(y)}Q${r1(x)} ${r1(y + w * 0.8)} ${r1(x + w * 0.55)} ${r1(y)}" fill="none" stroke="${col}" stroke-width="${r1(Math.max(3, w * 0.28))}" stroke-linecap="round"/>`;
+      s += `<path d="M${r1(x - w * 0.55)} ${r1(y)}Q${r1(x)} ${r1(y + w * 0.8)} ${r1(x + w * 0.55)} ${r1(y)}" fill="none" stroke="${col}" stroke-width="${r1(Math.max(3, w * pal.scaleW))}" stroke-linecap="round"/>`;
     }
   }
   // Hip edge: a wavy line where the tail begins.

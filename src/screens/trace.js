@@ -81,6 +81,7 @@ export function render(root, ctx, params) {
   let dctx = null;
   const last = new Map(); // pointerId -> last point, so two fingers never join up
   let firstTouch = null;
+  let lastLift = 0; // when the last finger lifted
   let hinted = false;
   let locked = false;
   let passes = 0;
@@ -170,7 +171,7 @@ export function render(root, ctx, params) {
     if (locked || leaving || !life.alive) return;
     drawn = alphaCells(gridCtx, gw, gh);
     const elapsed = firstTouch === null ? 0 : Date.now() - firstTouch;
-    const decision = traceDecision(coverage(template, drawn), elapsed);
+    const decision = traceDecision(coverage(template, drawn), elapsed, Date.now() - lastLift, last.size > 0);
     if (decision === 'done') pass();
     else if (decision === 'hint' && !hinted) { hinted = true; life.say('trace-hint'); }
   }
@@ -220,8 +221,7 @@ export function render(root, ctx, params) {
     last.set(e.pointerId, p);
   }
   function onUp(e) {
-    const had = last.delete(e.pointerId);
-    if (had) evaluate();
+    if (last.delete(e.pointerId)) lastLift = Date.now(); // judged by the timer once the finger rests
   }
   drawCanvas.addEventListener('pointerdown', onDown);
   drawCanvas.addEventListener('pointermove', onMove);
@@ -237,7 +237,7 @@ export function render(root, ctx, params) {
       lastPrompt = Date.now();
       life.say('trace');
     }
-  }, 1000);
+  }, 250);
   friend.addEventListener('click', () => { if (!locked && !leaving && life.alive) life.say('trace'); });
   const onResize = () => {
     if (!life.alive) return;

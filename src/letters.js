@@ -30,7 +30,7 @@ export const LETTERS = [
   L('Ť', 'Ťapka', '🐾', 'ťé'),
   L('U', 'Ucho', '👂', 'u'),
   L('V', 'Vlak', '🚂', 'v'),
-  L('Y', 'Myš', '🐭', 'y'),
+  L('Y', 'Yetti', '🏔️', 'y'),
   L('Z', 'Zebra', '🦓', 'z'),
   L('Ž', 'Žirafa', '🦒', 'ž'),
 ];

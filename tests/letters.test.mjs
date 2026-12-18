@@ -39,7 +39,7 @@ test('every word starts with its glyph (Y: no Czech word starts with it, so it o
   for (const l of LETTERS) {
     assertEqual(l.id, l.glyph);
     const w = l.word.toUpperCase();
-    assert(l.id === 'Y' ? w.includes('Y') : w.startsWith(l.glyph), l.id + ' word ' + l.word);
+    assert(w.startsWith(l.glyph), l.id + ' word ' + l.word);
     assert(l.emoji.length > 0, l.id + ' emoji');
     assert(l.soundText.length > 0, l.id + ' sound');
   }
