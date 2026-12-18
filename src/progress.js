@@ -111,8 +111,15 @@ export function mermaidUnlocked(state) {
   return growthStage(state, 'unicorn') >= 5;
 }
 
+// Letters still being practised. A letter with 3 first-try answers stops blocking new letters
+// the same day; "learned" (which grows the character) still needs a second day.
+export const PRACTICED_AT = 3;
+
 export function inProgress(state) {
-  return state.introducedOrder.filter((id) => !state.letters[id].learned);
+  return state.introducedOrder.filter((id) => {
+    const l = state.letters[id];
+    return !l.learned && l.firstTryCorrect < PRACTICED_AT;
+  });
 }
 
 export function nextNewLetter(state) {

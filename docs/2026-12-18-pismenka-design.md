@@ -52,7 +52,7 @@ Nahrávání vlastního hlasu rodičem přijde později (mimo v1). Zvukový syst
 2. **Hra „Najdi písmeno“:** hlas řekne zvuk, na obrazovce jsou 2–3 bubliny (u jednorožce mráčky, u mořské panny mušle nebo bublinky) s písmeny. Dítě ťukne na správnou. Na začátku 2 možnosti, s pokrokem 3. Mezi možnostmi jsou i dříve naučená písmena (opakování).
 3. **Krátké kolo:** asi 5–8 otázek, pak odměna a konec kola. Čtyřleté dítě vydrží pár minut.
 4. **Kdy písmeno „umí“:** jednoduché opakování s odstupem. Písmeno je naučené, když ho trefí správně napoprvé celkem 3×, rozloženo aspoň do 2 různých dnů. Chybovaná písmena se vracejí častěji. *Moje volba.*
-5. **Nové písmeno** přijde, když jsou předchozí rozumně zvládnutá (ne víc než 2–3 rozpracovaná naráz).
+5. **Nové písmeno** přijde, když jsou předchozí rozumně zvládnutá (ne víc než 2–3 rozpracovaná naráz). Písmeno přestává blokovat nové po 3 správných odpovědích napoprvé, klidně týž den (oprava 2026-12-18: dřív bylo nutné čekat na druhý den a hra se zasekla na třech písmenech). Za „naučené“ (a tedy růst postavy) se dál počítá až po dvou různých dnech.
 
 ## Hra kolem: rostoucí kamarádka + odměny
 
