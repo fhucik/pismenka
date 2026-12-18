@@ -117,7 +117,9 @@ export function inProgress(state) {
 
 export function nextNewLetter(state) {
   if (inProgress(state).length >= 3) return null;
-  return effectiveOrder(state).find((id) => !state.letters[id].introduced) || null;
+  const order = effectiveOrder(state);
+  const open = mermaidUnlocked(state) ? null : 'unicorn';
+  return order.find((id) => !state.letters[id].introduced && (!open || characterOf(id, order) === open)) || null;
 }
 
 // Puts an earned accessory on the character, or takes it off.

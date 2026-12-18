@@ -134,6 +134,13 @@ test('nextNewLetter is null with 3 in progress, otherwise next by order', () => 
   assertEqual(nextNewLetter(s), 'O');
 });
 
+test('nextNewLetter offers only unicorn letters until the mermaid is unlocked', () => {
+  let s = withLearned(14);
+  for (const id of DEFAULT_ORDER.slice(14, 16)) s = introduce(s, id);
+  assertEqual(nextNewLetter(s), null);
+  assertEqual(nextNewLetter(withLearned(16)), 'B');
+});
+
 test('nextNewLetter honors knownFirst', () => {
   const s = Object.assign(newState(), { knownFirst: ['S', 'Ř'] });
   assertEqual(nextNewLetter(s), 'S');

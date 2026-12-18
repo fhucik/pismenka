@@ -1,7 +1,7 @@
 // Wardrobe: the active friend, big, and the accessories earned so far as stickers.
 // Tapping a sticker puts it on the friend or takes it off (state.worn).
 import { ICONS, twinkle, svg, COL } from '../art/ui.js';
-import { toggleWorn } from '../progress.js';
+import { toggleWorn, growthStage } from '../progress.js';
 import {
   el, iconButton, sceneLayer, characterSVG, lifetime, leaveOnce, reducedMotion, activeCharacter,
   jarSVG, fillAccessorySticker,
@@ -39,7 +39,7 @@ export function render(root, ctx) {
   screen.appendChild(bar);
 
   const body = el('div', 'wardrobe-body');
-  const friend = el('div', 'wardrobe-friend', characterSVG(ctx.state, ch));
+  const friend = el('div', 'wardrobe-friend', characterSVG(ctx.state, ch, Math.max(1, growthStage(ctx.state, ch))));
   friend.setAttribute('role', 'img');
   friend.setAttribute('aria-label', ctx.state.names[ch]);
   body.appendChild(friend);
@@ -57,7 +57,7 @@ export function render(root, ctx) {
   }
 
   function redrawFriend() {
-    friend.innerHTML = characterSVG(ctx.state, ch);
+    friend.innerHTML = characterSVG(ctx.state, ch, Math.max(1, growthStage(ctx.state, ch)));
     if (!reducedMotion()) friend.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.05)' }, { transform: 'scale(1)' }], { duration: 360, easing: 'ease-out' });
   }
 

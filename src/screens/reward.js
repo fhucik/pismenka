@@ -97,14 +97,18 @@ export function render(root, ctx, params) {
   }
 
   (async () => {
-    await starsPhase();
-    for (const a of outcome.accessories) { if (life.alive) await accessoryPhase(a); }
-    for (const g of outcome.grew) { if (life.alive) await growPhase(g); }
-    if (outcome.mermaidUnlocked && life.alive) await hatchPhase();
-    if (!life.alive) return;
-    const home = iconButton(ICONS.back, 'Domů', 'big-btn next-btn');
-    home.addEventListener('click', () => ctx.go('home'), { once: true });
-    screen.appendChild(home);
+    try {
+      await starsPhase();
+      for (const a of outcome.accessories) { if (life.alive) await accessoryPhase(a); }
+      for (const g of outcome.grew) { if (life.alive) await growPhase(g); }
+      if (outcome.mermaidUnlocked && life.alive) await hatchPhase();
+    } finally {
+      if (life.alive) {
+        const home = iconButton(ICONS.back, 'Domů', 'big-btn next-btn');
+        home.addEventListener('click', () => ctx.go('home'), { once: true });
+        screen.appendChild(home);
+      }
+    }
   })();
 
   return () => life.end();

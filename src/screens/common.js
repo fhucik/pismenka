@@ -69,20 +69,19 @@ export function jarSVG(count) {
     <path d="M25 ${top}H95V120Q95 133 82 133H38Q25 133 25 120Z" fill="${COL.sun}" class="jar-fill"/>
     <path d="M36 44V112" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/>
     <rect x="16" y="14" width="88" height="20" rx="8" fill="${COL.pink}" stroke="${INK}" stroke-width="3.5"/>
-    <text x="60" y="104" text-anchor="middle" font-family="ui-rounded, 'SF Pro Rounded', system-ui, sans-serif" font-weight="900" font-size="40" fill="${INK}" class="jar-count">${count}</text>
   </svg>`;
 }
 
 export function jarElement(count) {
   const j = el('div', 'jar', jarSVG(count));
   j.setAttribute('role', 'img');
-  j.setAttribute('aria-label', 'Sklenička s hvězdičkami: ' + count);
+  j.setAttribute('aria-label', 'Sklenička s hvězdičkami');
   return j;
 }
 
 export function setJarCount(jar, count) {
   jar.innerHTML = jarSVG(count);
-  jar.setAttribute('aria-label', 'Sklenička s hvězdičkami: ' + count);
+  jar.setAttribute('aria-label', 'Sklenička s hvězdičkami');
   if (!reducedMotion()) jar.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
 }
 
