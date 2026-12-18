@@ -23,6 +23,9 @@ Object.assign(PHRASES, {
   'btn-wardrobe': 'Šatník',
   'btn-back': 'Zpátky',
   'btn-next': 'Dál',
+  'trace': 'Obtáhni písmenko prstem.',
+  'trace-hint': 'Zkus to celé obtáhnout.',
+  'puzzle': 'Slož písmenko z dílků.',
 });
 
 // Praise after a correct answer; the game picks one at random, never the same twice in a row.

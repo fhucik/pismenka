@@ -12,7 +12,8 @@ test('every letter has sound-X and word-X', () => {
 
 test('has all instruction, praise and growth phrases', () => {
   const ids = ['find', 'tap-star', 
-    'again', 'grow', 'grow-unicorn', 'grow-mermaid', 'hello-mermaid', 'new-accessory'];
+    'again', 'grow', 'grow-unicorn', 'grow-mermaid', 'hello-mermaid', 'new-accessory',
+    'trace', 'trace-hint', 'puzzle'];
   for (const id of ids) assert(PHRASES[id], id);
 });
 

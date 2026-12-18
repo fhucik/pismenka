@@ -5,6 +5,7 @@ import { init, go } from './router.js';
 import * as start from './screens/start.js';
 import * as home from './screens/home.js';
 import * as intro from './screens/intro.js';
+import * as trace from './screens/trace.js';
 import * as game from './screens/game.js';
 import * as reward from './screens/reward.js';
 import * as wardrobe from './screens/wardrobe.js';
@@ -25,7 +26,7 @@ const ctx = {
   go,
 };
 
-init(document.getElementById('app'), ctx, { start, home, intro, game, reward, wardrobe, album, parent });
+init(document.getElementById('app'), ctx, { start, home, intro, trace, game, reward, wardrobe, album, parent });
 music.setEnabled(state.music);
 go('start');
 

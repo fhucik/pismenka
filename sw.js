@@ -1,7 +1,7 @@
 // Service worker: precache everything, cache-first. The block between the markers is
 // rewritten by tools/build-sw.sh — do not edit it by hand.
 // <precache>
-const VERSION = '2a5d9c1149';
+const VERSION = '59d83ae2c7';
 const PRECACHE = [
   './',
   './audio/again.m4a',
@@ -28,6 +28,7 @@ const PRECACHE = [
   './audio/praise-7.m4a',
   './audio/praise-8.m4a',
   './audio/praise-9.m4a',
+  './audio/puzzle.m4a',
   './audio/shell-sleep.m4a',
   './audio/sound-A.m4a',
   './audio/sound-B.m4a',
@@ -61,6 +62,8 @@ const PRECACHE = [
   './audio/sound-u164.m4a',
   './audio/sound-u17d.m4a',
   './audio/tap-star.m4a',
+  './audio/trace-hint.m4a',
+  './audio/trace.m4a',
   './audio/word-A.m4a',
   './audio/word-B.m4a',
   './audio/word-C.m4a',
@@ -110,6 +113,7 @@ const PRECACHE = [
   './src/outcome.js',
   './src/phrases.js',
   './src/progress.js',
+  './src/puzzle.js',
   './src/round.js',
   './src/router.js',
   './src/screens/album.js',
@@ -120,8 +124,10 @@ const PRECACHE = [
   './src/screens/parent.js',
   './src/screens/reward.js',
   './src/screens/start.js',
+  './src/screens/trace.js',
   './src/screens/wardrobe.js',
   './src/storage.js',
+  './src/trace.js',
   './styles.css',
 ];
 // </precache>

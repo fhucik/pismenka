@@ -186,6 +186,10 @@ function iconDisc(fill, glyph) {
 const glyphStroke = `stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`;
 
 export const ICONS = {
+  erase: iconDisc(COL.sun,
+    `<path d="M34 78L72 34Q76 30 82 34L90 42Q94 48 90 52L58 88H42Z" fill="${COL.pinkSoft}" ${glyphStroke}/>` +
+    `<path d="M52 56L74 80L58 88H42L34 78Z" fill="${COL.pink}" ${glyphStroke}/>` +
+    `<path d="M62 92H92" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`),
   play: iconDisc(COL.pink, `<path d="M48 36Q46 32 50 33L84 56Q88 60 84 63L50 86Q46 88 46 83Z" fill="#fff" ${glyphStroke}/>`),
   album: iconDisc(COL.sun,
     `<path d="M30 38Q30 32 36 32L58 34Q60 35 60 38L60 88Q46 82 30 86Z" fill="#fff" ${glyphStroke}/>` +

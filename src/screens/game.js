@@ -20,7 +20,11 @@ function startRound(ctx) {
   const play = { round, before, character };
   if (!round.newLetter) return play;
   ctx.setState((s) => introduce(s, round.newLetter));
-  ctx.go('intro', { letter: round.newLetter, character, next: () => ctx.go('game', play) });
+  ctx.go('intro', {
+    letter: round.newLetter,
+    character,
+    next: () => ctx.go('trace', { letter: round.newLetter, character, next: () => ctx.go('game', play) }),
+  });
   return null;
 }
 
