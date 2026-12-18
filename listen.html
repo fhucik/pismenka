@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Písmenka – poslech hlasu</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; margin: 1.5rem; max-width: 60rem; }
+  h2 { margin-top: 1.5rem; }
+  button { font: inherit; margin: .25rem; padding: .5rem .8rem; border-radius: .6rem; border: 1px solid #b9a; background: #fdf4ff; cursor: pointer; }
+  button small { display: block; color: #666; }
+</style>
+</head>
+<body>
+<h1>Poslech hlasu (pro rodiče)</h1>
+<p>Klikni na tlačítko a poslechni si, jak appka mluví. Hlas: Zuzana.</p>
+<div id="groups"></div>
+<script type="module">
+import { PHRASES } from './src/phrases.js';
+import { LETTERS } from './src/letters.js';
+import * as audio from './src/audio.js';
+
+const letterIds = LETTERS.map((l) => l.id);
+const groups = [
+  ['Zvuky písmen', letterIds.map((i) => 'sound-' + i)],
+  ['Slova k písmenům', letterIds.map((i) => 'word-' + i)],
+];
+const used = new Set(groups.flatMap((g) => g[1]));
+groups.push(['Ostatní', Object.keys(PHRASES).filter((id) => !used.has(id))]);
+
+const root = document.getElementById('groups');
+for (const [title, ids] of groups) {
+  const h = document.createElement('h2');
+  h.textContent = title;
+  root.appendChild(h);
+  for (const id of ids) {
+    const b = document.createElement('button');
+    b.innerHTML = '';
+    b.append(PHRASES[id]);
+    const s = document.createElement('small');
+    s.textContent = id;
+    b.appendChild(s);
+    b.addEventListener('click', async () => { await audio.unlock(); audio.play(id); });
+    root.appendChild(b);
+  }
+}
+</script>
+</body>
+</html>
