@@ -55,48 +55,61 @@ export function render(root, ctx, params) {
   }
   function setRot(p, deg) { p.box.style.transform = `rotate(${deg}deg)`; }
 
+  // Free margin around a piece for its rotation (<= 12 deg), the jitter and a little air.
+  const margin = (h) => 0.065 * Math.max(ratio, 1) * h + 8;
+  let m = 0, top0 = 0, wasPortrait = null;
+
   function homes(portrait) {
     const out = [];
     if (portrait) {
-      const x0 = (sw - (4 * pw + 3 * GAP)) / 2;
-      const y = bt + bh + Math.max(24, (friendTop - bt - bh - ph) / 2); // centred in the free band above the friend
-      for (let k = 0; k < 4; k++) out.push({ x: x0 + k * (pw + GAP), y });
+      const x0 = (sw - (4 * pw + 6 * m)) / 2;
+      const y = bt + bh + GAP + m + Math.max(0, (friendTop - GAP - (bt + bh + GAP) - ph - 2 * m) / 2); // centred in the free band
+      for (let k = 0; k < 4; k++) out.push({ x: x0 + k * (pw + 2 * m), y });
     } else {
       const lx = (EDGE + bl) / 2 - pw / 2, rx = (bl + bw + sw - EDGE) / 2 - pw / 2;
-      const ry = bt + bh / 2 - ph - GAP / 2;
-      out.push({ x: lx, y: TOP }, { x: lx, y: TOP + ph + GAP }, { x: rx, y: ry }, { x: rx, y: ry + ph + GAP });
+      const y0 = top0 + m, y1 = y0 + ph + 2 * m;
+      out.push({ x: lx, y: y0 }, { x: lx, y: y1 }, { x: rx, y: y0 }, { x: rx, y: y1 });
     }
     return out;
   }
 
   function layout() {
     sw = screen.clientWidth; sh = screen.clientHeight;
-    const sr = screen.getBoundingClientRect(), fr = friend.getBoundingClientRect();
+    const sr = screen.getBoundingClientRect(), fr = friend.getBoundingClientRect(), jr = jar.getBoundingClientRect();
     friendTop = fr.top - sr.top;
     const portrait = sh > sw;
+    const k = Math.max(ratio, 1);
+    top0 = Math.max(TOP, jr.bottom - sr.top + GAP);
     let boardH;
     if (portrait) {
-      const byW = (sw - 2 * EDGE - 3 * GAP) / 2 / ratio; // 4 pieces in a row below the board
-      const byH = (friendTop - TOP - 24) / 1.5;
+      const byW = (sw - 2 * EDGE - 48) / (2 * ratio + 0.39 * k); // 4 pieces in a row below the board
+      const byH = (friendTop - TOP - 2 * GAP - 16) / (1.5 + 0.13 * k);
       boardH = Math.min(byW, byH);
     } else {
-      boardH = Math.min((sw - 3 * EDGE) / 2 / ratio, sh - EDGE - TOP, friendTop - TOP - 20);
+      const byW = (sw - 2 * EDGE - 32) / (2 * ratio + 0.26 * k);
+      const byH = (Math.min(sh - EDGE, friendTop - GAP) - top0 - 32) / (1 + 0.26 * k); // left column sits above the friend
+      boardH = Math.min(byW, byH);
     }
     bh = Math.max(80, boardH); bw = bh * ratio; pw = bw / 2; ph = bh / 2;
+    m = margin(bh);
     bl = (sw - bw) / 2;
-    bt = portrait ? TOP : TOP + (sh - EDGE - TOP - bh) / 2;
+    bt = portrait ? TOP : Math.max(TOP, TOP + (sh - EDGE - TOP - bh) / 2);
     board.style.cssText = `left:${bl}px;top:${bt}px;width:${bw}px;height:${bh}px`;
     const spots = homes(portrait);
+    const flipped = wasPortrait !== null && wasPortrait !== portrait;
+    wasPortrait = portrait;
     for (const p of pieces) {
       const { col, row } = slotOf(p.i);
       p.box.style.width = pw + 'px';
       p.box.style.height = ph + 'px';
       p.art.style.cssText = `width:${bw}px;height:${bh}px;left:${-col * pw}px;top:${-row * ph}px`;
       if (p.placed) { place(p, bl + col * pw, bt + row * ph); continue; }
-      if (drags.size && [...drags.values()].some((d) => d.p === p)) continue;
-      const s = spots[order[p.i]];
-      const c = clampPiece(s.x + p.jx * 14, s.y + p.jy * 14, pw, ph, sw, sh);
+      if ([...drags.values()].some((d) => d.p === p)) continue;
+      if (p.moved && !flipped) { const c = clampPiece(p.x, p.y, pw, ph, sw, sh); place(p, c.x, c.y); continue; }
+      const sp = spots[order[p.i]];
+      const c = clampPiece(sp.x + p.jx * 8, sp.y + p.jy * 8, pw, ph, sw, sh);
       place(p, c.x, c.y);
+      if (flipped) { p.moved = false; }
     }
   }
 
@@ -143,6 +156,7 @@ export function render(root, ctx, params) {
     const sr = screen.getBoundingClientRect();
     drags.set(e.pointerId, { p, dx: e.clientX - sr.left - p.x, dy: e.clientY - sr.top - p.y });
     p.rot = 0;
+    p.moved = true;
     setRot(p, 0);
     p.box.classList.add('drag');
   }
