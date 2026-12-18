@@ -419,10 +419,11 @@ html, body {
 }
 .trace-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .trace-draw { touch-action: none; }
-.trace .game-friend { z-index: 0; }
+.trace .game-friend { z-index: 0; cursor: pointer; }
 
 /* Puzzle */
-.puzzle .game-friend { z-index: 0; width: min(20vmin, 180px); }
+.puzzle .game-friend { z-index: 0; width: min(12vmin, 120px); }
+@media (orientation: portrait) { .puzzle .game-friend { width: min(16vmin, 130px); } }
 .puzzle-board {
   position: absolute; z-index: 1; border-radius: 36px; background: rgba(255, 255, 255, .78);
   box-shadow: 0 8px 0 rgba(74, 59, 107, .12); overflow: hidden;
@@ -443,4 +444,7 @@ html, body {
 .puzzle-piece.drag { z-index: 6; cursor: grabbing; filter: drop-shadow(0 10px 8px rgba(74, 59, 107, .3)); }
 .puzzle-piece.placed { z-index: 2; cursor: default; pointer-events: none; }
 .puzzle-piece.hint { outline: 6px solid #ffd65a; outline-offset: 4px; border-radius: 12px; }
-.puzzle-clip { position: absolute; inset: 0 -1px -1px 0; overflow: hidden; } /* 1px bleed hides the seam between snapped pieces */
+.puzzle-tile { position: absolute; inset: 0; box-sizing: border-box; border-radius: 16px; background: rgba(255, 255, 255, .72); border: 3px dashed #4A3B6B; }
+.puzzle-piece.placed .puzzle-tile { background: none; border-color: transparent; }
+.puzzle-clip { position: absolute; inset: 0 -1px -1px 0; overflow: hidden; border-radius: 16px; }
+.puzzle-piece.placed .puzzle-clip { border-radius: 0; } /* the 1px bleed hides the seam between snapped pieces */

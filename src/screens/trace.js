@@ -8,7 +8,7 @@ import { el, iconButton, sceneLayer, characterSVG, lifetime, jarElement, setJarC
 
 const FONT = "ui-rounded, 'SF Pro Rounded', system-ui, sans-serif";
 // Board box in glyph units: snug around a 172px capital (room above for accents), wide for CH.
-const BOX_H = 190, BASE = 160;
+const BOX_H = 200, BASE = 168;
 const RATIO = (glyph) => (glyph.length > 1 ? 330 : 200) / BOX_H;
 
 let lastPraise = null;
@@ -85,6 +85,8 @@ export function render(root, ctx, params) {
   let locked = false;
   let passes = 0;
   let leaving = false;
+  let lastPrompt = Date.now();
+  let prompts = 0;
 
   function layout() {
     const W = screen.clientWidth, H = screen.clientHeight;
@@ -196,6 +198,8 @@ export function render(root, ctx, params) {
     firstTouch = null;
     hinted = false;
     locked = false;
+    lastPrompt = Date.now();
+    prompts = 0;
   }
 
   function onDown(e) {
@@ -225,8 +229,23 @@ export function render(root, ctx, params) {
   drawCanvas.addEventListener('pointercancel', onUp);
   erase.addEventListener('click', () => { if (!locked) clearDrawing(); });
 
-  const timer = setInterval(evaluate, 1000);
-  const onResize = () => { if (life.alive) build(); };
+  // Gentle reminder: nothing touched yet in this attempt, so repeat the instruction every ~12 s (a few times).
+  const timer = setInterval(() => {
+    evaluate();
+    if (firstTouch === null && !locked && !leaving && life.alive && prompts < 3 && Date.now() - lastPrompt >= 12000) {
+      prompts += 1;
+      lastPrompt = Date.now();
+      life.say('trace');
+    }
+  }, 1000);
+  friend.addEventListener('click', () => { if (!locked && !leaving && life.alive) life.say('trace'); });
+  const onResize = () => {
+    if (!life.alive) return;
+    const ow = bw, oh = bh;
+    layout();
+    if (Math.abs(bw - ow) < 0.5 && Math.abs(bh - oh) < 0.5) return; // same size: keep the drawing
+    build();
+  };
   window.addEventListener('resize', onResize);
 
   build();

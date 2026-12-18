@@ -3,6 +3,12 @@
 export const PIECES = 4;
 export const SNAP = 0.18;
 export const PIECE_HINT_MS = 20000;
+export const AUTO_PLACE_HINTS = 2; // idle hints without a snap before a piece is placed for the child
+
+// Time fallback: the screen must end on its own, so a stuck child gets a piece placed.
+export function shouldAutoPlace(idleHints) {
+  return idleHints >= AUTO_PLACE_HINTS;
+}
 
 // Slot of piece i in a 2x2 board: 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right.
 export function slotOf(i) {

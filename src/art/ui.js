@@ -156,12 +156,40 @@ export function bubbleSVG(kind) {
 // ---------- Candy letter: the one memorable thing ----------
 
 let candyId = 0;
-export function candyLetterSVG(glyph, color = COL.pink) {
+const CANDY_FONT = "ui-rounded, 'SF Pro Rounded', system-ui, sans-serif";
+const boxCache = new Map();
+
+// Extent of the candy letter (glyph plus its sticker outline and shadow) in candyLetterSVG's own units,
+// measured with the same font stack, weight and size as the SVG text. Falls back to the full canvas.
+export function glyphBox(glyph) {
+  if (boxCache.has(glyph)) return boxCache.get(glyph);
+  const wide = glyph.length > 1;
+  const W = wide ? 340 : 230, H = 262, cx = W / 2, by = 214;
+  let box = { x: 0, y: 0, w: W, h: H };
+  try {
+    const c = (globalThis.document ? document.createElement('canvas') : new OffscreenCanvas(1, 1)).getContext('2d');
+    c.font = `900 172px ${CANDY_FONT}`;
+    c.textAlign = 'center';
+    c.textBaseline = 'alphabetic';
+    const m = c.measureText(glyph);
+    const l = m.actualBoundingBoxLeft, r = m.actualBoundingBoxRight, a = m.actualBoundingBoxAscent, d = m.actualBoundingBoxDescent;
+    if (l + r > 20 && a + d > 20) {
+      const ink = 17, padX = 8, padT = 8, padB = 14; // 17 = half of the 34px outline; the shadow drops 7 more
+      const x = cx - l - ink - padX, y = by - a - ink - padT;
+      box = { x, y, w: l + r + 2 * (ink + padX), h: a + d + 2 * ink + padT + padB + 7 };
+    }
+  } catch (err) { /* keep the full canvas */ }
+  boxCache.set(glyph, box);
+  return box;
+}
+
+// opts.crop: viewBox tight around the letter (no sparkles), for the puzzle.
+export function candyLetterSVG(glyph, color = COL.pink, opts = {}) {
   const id = `cl${++candyId}`;
   const wide = glyph.length > 1;
   const W = wide ? 340 : 230, H = 262;
   const cx = W / 2, by = 214;
-  const font = `font-family="ui-rounded, 'SF Pro Rounded', system-ui, sans-serif" font-weight="900" font-size="172" text-anchor="middle"`;
+  const font = `font-family="${CANDY_FONT}" font-weight="900" font-size="172" text-anchor="middle"`;
   const t = (attrs) => `<text x="${cx}" y="${by}" ${font} ${attrs}>${glyph}</text>`;
   let s = `<defs><clipPath id="${id}">${t('')}</clipPath></defs>`;
   s += `<g transform="translate(0 7)" opacity=".16">${t(`fill="${INK}" stroke="${INK}" stroke-width="34" stroke-linejoin="round"`)}</g>`;
@@ -170,6 +198,10 @@ export function candyLetterSVG(glyph, color = COL.pink) {
   s += t(`fill="${color}" stroke="${INK}" stroke-width="4" stroke-linejoin="round" paint-order="stroke"`);
   // Glossy highlight: one translucent white crescent across the upper glyph.
   s += `<g clip-path="url(#${id})"><path d="M${cx - 150} ${by - 80}Q${cx} ${by - 165} ${cx + 150} ${by - 92}L${cx + 150} ${by - 150}L${cx - 150} ${by - 150}Z" fill="#fff" opacity=".42"/></g>`;
+  if (opts.crop) {
+    const b = glyphBox(glyph);
+    return svg(`${b.x.toFixed(1)} ${b.y.toFixed(1)} ${b.w.toFixed(1)} ${b.h.toFixed(1)}`, s);
+  }
   s += twinkle(W - 24, 70, 18, COL.sun, 'sparkle');
   s += twinkle(22, 146, 12, '#fff', 'sparkle', 0.7);
   s += twinkle(W - 26, 226, 10, COL.mint, 'sparkle', 1.3);

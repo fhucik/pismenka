@@ -1,6 +1,6 @@
 import { test, assert, assertEqual, done } from './harness.mjs';
 import {
-  PIECES, SNAP, PIECE_HINT_MS, slotOf, snaps, isComplete, clampPiece,
+  PIECES, SNAP, PIECE_HINT_MS, AUTO_PLACE_HINTS, shouldAutoPlace, slotOf, snaps, isComplete, clampPiece,
 } from '../src/puzzle.js';
 
 test('slots are 2x2 in reading order', () => {
@@ -22,6 +22,14 @@ test('clampPiece keeps a piece reachable', () => {
 });
 test('constants match the spec', () => {
   assertEqual([PIECES, SNAP, PIECE_HINT_MS], [4, 0.18, 20000]);
+});
+
+test('a stuck puzzle places a piece after two idle hints', () => {
+  assertEqual(AUTO_PLACE_HINTS, 2);
+  assert(!shouldAutoPlace(0));
+  assert(!shouldAutoPlace(1));
+  assert(shouldAutoPlace(2));
+  assert(shouldAutoPlace(5));
 });
 
 done();
